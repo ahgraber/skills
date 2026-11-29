@@ -1,11 +1,12 @@
 # Python Testing Practices
 
-This reference extends the language-agnostic foundations in the `writing-tests` skill (AAA structure, naming, test-doubles taxonomy, portfolio strategy, write-site and derived-pair coverage patterns) with Python-specific practice.
+This reference extends the language-agnostic foundations in the `writing-tests` skill (AAA structure, naming, test-doubles taxonomy, portfolio strategy, write-site and derived-pair coverage patterns, tests that cannot fail) with Python-specific practice.
 The same file ships in both the `python` and `writing-tests` skills.
 
 ## `unittest.mock` discipline
 
-**The naming is misleading.** `Mock` and `MagicMock` behave as Stubs by default — configured via `return_value` or `side_effect`, they return canned values and do not self-verify.
+**The naming is misleading.**
+`Mock` and `MagicMock` behave as Stubs by default — configured via `return_value` or `side_effect`, they return canned values and do not self-verify.
 They become Mocks (behavior verification) only when you call `.assert_called_with()` / `.assert_called_once_with()`.
 Prefer asserting on observable output instead.
 
@@ -37,6 +38,50 @@ Chains that mirror the production call graph are brittle and a sign that I/O has
 - Mirror source modules for unit tests; organize integration tests by scenario or contract.
 - Keep fixture scope as narrow as practical (`function` by default); prefer explicit fixture dependencies over hidden `autouse` fixtures.
 - Use `pytest.mark.parametrize` for input matrices, with readable `id` values for complex cases.
+
+## False-green patterns
+
+These pytest and `unittest` forms pass whatever the code does.
+They are the Python shapes of the questions in the `writing-tests` skill's "Tests That Cannot Fail" section.
+
+- An `assert` inside `try` whose `except` catches `AssertionError` or `Exception` discards the failure.
+  Use `pytest.raises` for an expected exception.
+- A `pytest.raises` block that holds more than the call under test can pass because an earlier line raised.
+  A `pytest.warns` block can pass in the same way because an earlier line emitted the warning.
+  Keep only the target call inside the block, and check the message with `match=` or the captured `excinfo` when the exception type is broad.
+- `@pytest.mark.xfail` without `strict=True` accepts an unexpected pass.
+  Set `xfail_strict = true` in the pytest config.
+- A test the runner does not collect is not counted: a `Test*` class with `__init__`, or a second test function with the same name in one module, which replaces the first.
+- A test that returns a comparison, or states it as a bare expression, asserts nothing.
+- `mock.assert_called_once` without parentheses reads an attribute and checks nothing.
+- `capsys.readouterr()` or `caplog` output that no assertion reads has no effect on the result.
+- An assertion on a coroutine that was never awaited checks an object that is always truthy.
+- Running under `python -O` or with `PYTHONOPTIMIZE` set removes the `assert` statements that pytest does not rewrite: asserts in helper modules outside pytest's rewrite list, every assert under `--assert=plain`, and every assert in tests run by the `unittest` runner.
+  pytest rewrites the asserts in test modules and `conftest.py`, so those still run.
+
+### Scanner
+
+`scripts/run_falsegreen.py`, shipped in both the `python` and `writing-tests` skills, runs the [falsegreen](https://github.com/vinicq/falsegreen) scanner through `uvx`.
+falsegreen parses test files and never imports or runs them.
+Run it from the target project's root, passing the script by its full path:
+
+```sh
+uv run <path-to-skill>/scripts/run_falsegreen.py --summary tests/
+uv run <path-to-skill>/scripts/run_falsegreen.py --config-audit
+```
+
+The first form scans test files.
+`--summary` prints the number of files scanned to stderr; read it, because a mistyped path scans 0 files and reports a clean result.
+A file with a syntax error is counted as scanned and also reports clean, so run the suite as well.
+The second form reads the pytest and coverage config for settings that weaken the suite: warnings that are not raised as errors, no coverage gate, or `-x` in `addopts`, which stops the run at the first failure and hides the rest.
+When the project has no pytest config at all, it reports nothing, although none of those protections is set.
+Every argument goes to falsegreen unchanged; `--help` lists them.
+
+Exit codes: 0 no findings, 10 low-confidence findings only, 20 at least one high-confidence finding.
+127 means `uvx` is not on PATH, and any other code means the scan did not run, for example a bad argument or no network on a cold cache.
+Treat a high-confidence finding as a defect to fix.
+Treat a low-confidence finding as a question for review: it may have a legitimate intent, such as a truthiness check on a boolean predicate or a deliberate characterization test.
+The scanner finds structural patterns only, so a clean result does not show that the oracles are independent or that the test exercises the real unit.
 
 ## Test docstrings
 

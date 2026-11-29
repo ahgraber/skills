@@ -1,7 +1,7 @@
 ---
 name: writing-tests
 description: |-
-  Use when writing or reviewing tests in any language, or diagnosing a suite that is slow, brittle, or hard to read. Triggers: "write tests", "how should I test this", "what kind of test", "test is flaky/fragile", "should I mock this", "test is hard to read". Python-specific practices (mocking, pytest, async) are included in `references/python-testing.md`.
+  Use when writing or reviewing tests in any language, or diagnosing a suite that is slow, brittle, or hard to read. Triggers: "write tests", "how should I test this", "what kind of test", "test is flaky/fragile", "should I mock this", "test is hard to read", "this test can't fail", "review these generated tests". Python-specific practices (mocking, pytest, async) are included in `references/python-testing.md`.
 ---
 
 # Writing Tests
@@ -12,6 +12,7 @@ description: |-
 - Choosing what kind of test to write (unit, integration, E2E).
 - Diagnosing a suite that is slow, brittle, flaky, or hard to maintain.
 - Reviewing test structure, naming, or test double usage.
+- Checking whether tests, especially generated ones, can fail when the code is wrong.
 - Unsure what test coverage a change needs.
 
 ## When NOT to use
@@ -215,6 +216,57 @@ For failures that can't be reproduced locally (race conditions, load-dependent),
 - When the task is test-only, do not modify production code.
   If code changes would improve clarity or testability, record them as recommendations and keep implementation out of the test change.
 
+## Tests That Cannot Fail
+
+A test protects behavior only if some wrong implementation makes it fail.
+A test that stays green whatever the code does is a false green: it adds coverage and confidence but no protection.
+Generated tests often have this defect, because they run the code and look thorough.
+
+Review each test with these questions, in order.
+The first question that gets "no" names the defect.
+
+1. **Does the assertion run?**
+   An assertion inside a branch or loop that may not execute, after a `return`, or inside a `try` whose handler discards the failure checks nothing.
+   A test the runner does not collect checks nothing either.
+2. **Does the expected value come from an independent oracle?**
+   See the next section.
+3. **Does the test exercise the real unit?**
+   A test that replaces the unit under test with a double, or asserts the value it configured on a double, verifies the double.
+4. **Does the assertion check enough?**
+   Truthiness, a non-zero length, a substring of a string representation, or a broad exception type accepts most wrong results.
+   When the behavior is itself a boolean, such as a predicate, a truthiness check is the full check.
+5. **Does the test pass for its own reasons?**
+   A test that passes only because an earlier test left state behind, such as a seeded record or a set flag, stays green when its own setup is wrong.
+   Run it alone and in a random order to check.
+
+### Independent oracles
+
+The expected value must come from a source that does not depend on the code under test.
+Use the first source available:
+
+1. An explicit spec or requirement.
+2. A documented contract: docstring, type signature, or API documentation.
+3. Independent human judgment, such as a value worked out by hand.
+
+The current output of the code is not an oracle.
+An expected value copied from a run of the code, or computed by the same formula the production code uses, agrees with whatever the code does, bugs included.
+When the current output is the only source, ask before encoding it (see Intent and Scope).
+If the user confirms that the current behavior is the behavior to keep, write a characterization test, and name and document it as one so a reader does not take it as a statement of correct behavior.
+
+### Proving a test can fail
+
+For a test written before the code, red-green-refactor shows that it fails (see TDD).
+For any other test, including a generated test, a test written after the code, and a repair of a false green, break the line under test on purpose: flip an operator, return a constant, or skip a call.
+Confirm that the test fails, then revert the change.
+This temporary edit is allowed on a test-only task; after the revert, confirm that the production file matches its original state.
+A repair that stays green against the broken code is a new false green.
+Mutation testing automates this check across a suite (see `references/test-portfolio.md`).
+
+For Python, `scripts/run_falsegreen.py` runs a static scanner that finds the structural forms of questions 1 and 4.
+It does not judge whether an oracle is independent or whether the test exercises the real unit, so apply the questions as well.
+Its output refers to a `/falsegreen` semantic pass; this skill does not ship that command, and the questions above take its place.
+See `references/python-testing.md` for usage.
+
 ## Common Mistakes
 
 - **Fragile Test** — breaks when unrelated code changes; caused by asserting on internals (call sequences, private state, string representations of objects).
@@ -233,4 +285,5 @@ For failures that can't be reproduced locally (race conditions, load-dependent),
 - `references/test-structure.md` — AAA in depth, naming conventions, DAMP vs. DRY, GWT vs. AAA
 - `references/test-portfolio.md` — pyramid, trophy, honeycomb, scope decision guide, property-based testing, mutation testing
 - `references/test-doubles.md` — full taxonomy with pseudocode, classical vs. mockist school, when to use each type
-- `references/python-testing.md` — Python-specific practices: `unittest.mock` discipline, pytest structure, async testing, dependency audits
+- `references/python-testing.md` — Python-specific practices: `unittest.mock` discipline, pytest structure, false-green patterns, async testing, dependency audits
+- `scripts/run_falsegreen.py` — runs the falsegreen scanner for Python tests through `uvx`

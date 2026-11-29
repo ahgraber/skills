@@ -190,4 +190,5 @@ Python-specific testing practice is in `references/python-testing.md`.
 
 - `references/design-boundaries.md` — Functional Core / Imperative Shell, module ownership, boundary contracts, pydantic placement, contract evolution
 - `references/python-testing.md` — Python-specific testing practices (also shared into `writing-tests`)
+- `scripts/run_falsegreen.py` — runs the falsegreen scanner for tests that cannot fail, through `uvx` (also shared into `writing-tests`)
 - `references/multi-python-testing.md` — version-matrix testing with nox + uv

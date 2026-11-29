@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `writing-tests`, `python` — review tests for false greens, tests that stay green when the code is wrong. `writing-tests` gives five questions to ask in order, requires the expected value to come from a spec, a documented contract, or a value worked out by hand instead of the code's current output, and checks that a test or repair fails against code broken on purpose. The shared Python testing reference lists the pytest forms that pass whatever the code does, and both skills ship `scripts/run_falsegreen.py`, which runs the [falsegreen](https://github.com/vinicq/falsegreen) scanner through `uvx`.
+
 ## [4.0.1] - 2026-11-20
 
 ### Added
