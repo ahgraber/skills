@@ -2,7 +2,7 @@
 
 Skills the other plugins call on: subagent dispatch, assessing feedback, and commit messages.
 
-A plugin from the `ahgraber-skills` marketplace for Claude Code, Codex, and GitHub Copilot.
+A plugin from the `ahgraber-skills` marketplace for Claude Code, Codex, GitHub Copilot, and Antigravity.
 
 ## Skills
 
@@ -24,6 +24,9 @@ codex plugin add core@ahgraber-skills
 # GitHub Copilot CLI; VS Code picks up plugins installed this way
 copilot plugin marketplace add ahgraber/skills
 copilot plugin install core@ahgraber-skills
+
+# Antigravity; run the same commands again to update
+agy plugin install https://github.com/ahgraber/skills/tree/main/plugins/core
 ```
 
 See the [plugin install guide](https://github.com/ahgraber/skills/blob/main/docs/install/plugins.md) for skill names, updates, and API keys.

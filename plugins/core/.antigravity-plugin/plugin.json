@@ -1,0 +1,19 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "core",
+  "version": "4.0.1",
+  "description": "Skills the other plugins call on: subagent dispatch, assessing feedback, and commit messages.",
+  "author": {
+    "name": "ahgraber",
+    "url": "https://github.com/ahgraber"
+  },
+  "homepage": "https://github.com/ahgraber/skills",
+  "repository": "https://github.com/ahgraber/skills",
+  "license": "MIT",
+  "keywords": [
+    "subagents",
+    "feedback",
+    "commits"
+  ],
+  "logo": ".claude-plugin/icon.png"
+}

@@ -1,7 +1,9 @@
 # Installing the skills as plugins
 
-The skills are published as plugins for Claude Code, Codex, and GitHub Copilot (CLI and VS Code), from one marketplace in this repository.
-A plugin installs a group of skills at once, and the agent's plugin manager updates it.
+The skills are published as plugins for Claude Code, Codex, GitHub Copilot (CLI and VS Code), and Google Antigravity.
+Claude Code, Codex, and Copilot install them from one marketplace in this repository, and their plugin managers update them.
+Antigravity cannot add this repository as a marketplace, because its plugin manager accepts only Google's marketplaces, so it installs each plugin from the plugin's folder URL on GitHub.
+A plugin installs a group of skills at once.
 
 ## Plugins
 
@@ -22,7 +24,7 @@ A plugin installs a group of skills at once, and the agent's plugin manager upda
 ## Installing
 
 Skills in every other plugin call on the skills in `core`, so install `core` alongside any plugin you choose.
-Claude Code installs it for you as a dependency; Codex and Copilot do not.
+Claude Code installs it for you as a dependency; Codex, Copilot, and Antigravity do not.
 
 ```bash
 # Claude Code (installs core automatically)
@@ -38,7 +40,14 @@ codex plugin add code@ahgraber-skills
 copilot plugin marketplace add ahgraber/skills
 copilot plugin install core@ahgraber-skills
 copilot plugin install code@ahgraber-skills
+
+# Antigravity CLI; it installs into ~/.gemini/config/plugins, which every Antigravity surface reads
+agy plugin install https://github.com/ahgraber/skills/tree/main/plugins/core
+agy plugin install https://github.com/ahgraber/skills/tree/main/plugins/code
 ```
+
+`agy plugin install https://github.com/ahgraber/skills` installs all nine plugins at once.
+Antigravity installs from the `main` branch, so it gets changes as they merge, not at each release.
 
 Use one install method per agent: plugins or `npx skills`, not both.
 Claude Code and Codex would list each skill twice, once as `commit-message` and once as `core:commit-message`, and Copilot would silently use the `npx skills` copy.
@@ -49,6 +58,7 @@ Claude Code and Codex prefix a plugin's skills with the plugin name, so `commit-
 The skills refer to each other by bare name, and Claude Code resolves that name to the prefixed one.
 
 Copilot and VS Code use the bare name and keep only one skill per name.
+Antigravity also uses the bare name, so `commit-message` is `/commit-message`.
 A skill here can hide, or be hidden by, a same-named skill from another plugin or from your own skill directories.
 
 ## Updating
@@ -61,6 +71,9 @@ claude plugin update code@ahgraber-skills
 codex plugin marketplace upgrade ahgraber-skills
 copilot plugin update code@ahgraber-skills
 ```
+
+Antigravity has no update command.
+Run the install command again for each plugin; it replaces the installed copy.
 
 ## The Jina MCP server and its API key
 
@@ -77,3 +90,5 @@ printf '%s' '{"jina_api_key":"<key>"}' | claude plugin configure research@ahgrab
 
 Restart Claude Code to apply it.
 In Codex and Copilot, the Jina server runs without a key: Codex drops the plugin's MCP headers, and Copilot sends the unfilled `${user_config.jina_api_key}` text, which Jina ignores.
+In Antigravity, the plugin registers Jina without a key.
+Antigravity can prompt for a key, but a plugin that declares one stays off, skills included, until the key is entered, so the plugin does not declare it.

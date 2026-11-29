@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `writing-tests`, `python` — review tests for false greens, tests that stay green when the code is wrong. `writing-tests` gives five questions to ask in order, requires the expected value to come from a spec, a documented contract, or a value worked out by hand instead of the code's current output, and checks that a test or repair fails against code broken on purpose. The shared Python testing reference lists the pytest forms that pass whatever the code does, and both skills ship `scripts/run_falsegreen.py`, which runs the [falsegreen](https://github.com/vinicq/falsegreen) scanner through `uvx`.
+- Plugins — the nine plugins install in Google Antigravity. Antigravity cannot add this repository as a marketplace, so `agy plugin install` takes a plugin's folder URL on GitHub, or the repository URL to install all nine; running it again updates. Each plugin loads in Antigravity's own format, so `research` registers the Jina MCP server, which Antigravity drops when it converts a Claude Code plugin. Jina runs without an API key there, and `core` is installed by hand as in Codex and Copilot. See `docs/install/plugins.md`.
 
 ## [4.0.1] - 2026-11-20
 

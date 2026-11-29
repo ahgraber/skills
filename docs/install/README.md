@@ -5,6 +5,7 @@ There are three ways to get these skills into an agent:
 - [Copy them with skills.sh](skills-sh.md): `npx skills` copies the skills you pick into a directory the agent reads.
   This is the default, and it works with any agent that reads skill directories.
 - [Install them as plugins](plugins.md): Claude Code, Codex, and GitHub Copilot (CLI and VS Code) install groups of skills from this repository's plugin marketplace and update them with their own plugin commands.
+  Google Antigravity installs the same plugins from their folder URLs on GitHub.
   The `research` plugin also registers the Jina MCP server.
 - [Serve them over MCP](../serving-skills-via-mcp.md): the bundled `skills-mcp` server exposes skills as MCP resources from wherever they already live, for agents that support MCP but have no concept of skills.
 
@@ -14,6 +15,7 @@ Copy when you want a small number of skills in one or two agents, or when you wa
 Copies are ordinary files; nothing hides them from you.
 
 Install plugins when you want a whole group of skills in Claude Code, Codex, or Copilot and want updates to arrive through the agent's plugin manager at each release.
+In Antigravity, plugins also install a whole group, but you update them yourself by installing again.
 
 Serve when you run several agents, or when you edit skills and want every agent to see the change without a re-copy.
 The `skills-mcp` server scans the known vendor directories, collapses duplicates that reach the same content by symlink or identical bytes, and serves one copy of each.

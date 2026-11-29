@@ -14,6 +14,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import yaml
 
@@ -299,6 +300,77 @@ def test_plugin_without_mcp_has_no_mcp_servers(workspace: Path):
     plugin = workspace / "plugins" / "one"
     assert "mcpServers" not in _read(plugin / ".claude-plugin" / "plugin.json")
     assert not (plugin / ".mcp.json").exists()
+    assert not (plugin / "mcp_config.json").exists()
+
+
+# --- Antigravity ------------------------------------------------------------
+
+
+def test_antigravity_manifest_carries_the_shared_metadata(workspace: Path):
+    _write_manifest(workspace, {"one": {"description": "d", "keywords": ["k"], "skills": ["alpha", "beta", "gamma"]}})
+    assert _render(workspace) == 0
+
+    manifest = _read(workspace / "plugins" / "one" / ".antigravity-plugin" / "plugin.json")
+    assert manifest == {
+        "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+        "name": "one",
+        "version": "1.2.3",
+        "description": "d",
+        "license": "MIT",
+        "keywords": ["k"],
+    }
+
+
+def test_antigravity_logo_points_at_the_claude_icon(workspace: Path):
+    (workspace / "assets").mkdir()
+    (workspace / "assets" / "icon.png").write_bytes(b"\x89PNG fake")
+    path = _write_manifest(workspace, ALL)
+    manifest = yaml.safe_load(path.read_text(encoding="utf-8"))
+    path.write_text(yaml.safe_dump({**manifest, "icon": "assets/icon.png"}), encoding="utf-8")
+    assert _render(workspace) == 0
+
+    plugin = workspace / "plugins" / "one"
+    logo = _read(plugin / ".antigravity-plugin" / "plugin.json")["logo"]
+    assert logo == ".claude-plugin/icon.png"
+    assert (plugin / logo).read_bytes() == b"\x89PNG fake"
+
+
+def test_antigravity_mcp_config_omits_claude_overrides_and_keeps_placeholders(workspace: Path):
+    _write_manifest(workspace, MCP_PLUGIN)
+    assert _render(workspace) == 0
+
+    config = _read(workspace / "plugins" / "one" / "mcp_config.json")
+    assert config == {
+        "mcpServers": {
+            "remote": {"url": "https://example.test/mcp"},
+            "local": {"command": "./bin/x", "args": ["--data", "${PLUGIN_DATA}/x"]},
+        }
+    }
+
+
+def test_transport_without_an_antigravity_mapping_is_reported(workspace: Path, capsys):
+    _write_manifest(
+        workspace,
+        {"one": {"skills": ["alpha", "beta", "gamma"], "mcp": {"x": {"type": "sse", "url": "https://example.test"}}}},
+    )
+    assert _render(workspace) == 1
+    assert "has no Antigravity mapping" in capsys.readouterr().err
+
+
+def test_readme_installs_into_antigravity_from_the_repository_url(workspace: Path):
+    path = _write_manifest(
+        workspace, {"base": {"skills": ["alpha"]}, "one": {"skills": ["beta", "gamma"], "dependencies": ["base"]}}
+    )
+    manifest = yaml.safe_load(path.read_text(encoding="utf-8"))
+    manifest["defaults"]["repository"] = "https://github.com/owner/repo"
+    path.write_text(yaml.safe_dump(manifest), encoding="utf-8")
+    assert _render(workspace) == 0
+
+    readme = (workspace / "plugins" / "one" / "README.md").read_text(encoding="utf-8")
+    assert (
+        "agy plugin install https://github.com/owner/repo/tree/main/plugins/base\n"
+        "agy plugin install https://github.com/owner/repo/tree/main/plugins/one\n"
+    ) in readme
 
 
 # --- README and icon --------------------------------------------------------
@@ -418,6 +490,24 @@ def test_repo_manifest_places_every_skill():
 
 def test_repo_manifest_dependencies_resolve():
     rp.validate_dependencies(rp.load_manifest(REPO / "plugins.yaml"))
+
+
+@pytest.mark.skipif(shutil.which("agy") is None, reason="the Antigravity CLI (agy) is not installed")
+@pytest.mark.parametrize("plugin", sorted(rp.load_manifest(REPO / "plugins.yaml")["plugins"]))
+def test_repo_plugin_loads_natively_in_antigravity(plugin: str):
+    """`agy plugin validate` reads the plugin as Antigravity does and reports no errors."""
+    result = subprocess.run(  # noqa: S603
+        ["agy", "plugin", "validate", "--json", str(REPO / "plugins" / plugin)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    report = json.loads(result.stdout)
+    errors = [finding for finding in report.get("findings") or [] if finding["severity"] == "error"]
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert not errors
+    assert report["manifest"] == ".antigravity-plugin/plugin.json"
 
 
 if __name__ == "__main__":

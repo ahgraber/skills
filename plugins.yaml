@@ -8,6 +8,10 @@
 #   - plugins/<plugin>/skills/                   copies of the listed skills
 # Codex and Copilot CLI install from the same files.
 #
+# It also renders the Antigravity layout into each plugin directory:
+#   - plugins/<plugin>/.antigravity-plugin/plugin.json
+#   - plugins/<plugin>/mcp_config.json           the `mcp` servers, without `claude:` overrides
+#
 # Everything under plugins/ and .claude-plugin/ is generated. Edit this file or a
 # skill under skills/, then run `just render-plugins`; never hand-edit the output.
 #

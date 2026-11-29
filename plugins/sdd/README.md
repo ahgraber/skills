@@ -2,7 +2,7 @@
 
 Spec-driven development: explore, propose, apply, verify, sync, and archive changes against versioned specs, with formal verification where a design needs proof.
 
-A plugin from the `ahgraber-skills` marketplace for Claude Code, Codex, and GitHub Copilot.
+A plugin from the `ahgraber-skills` marketplace for Claude Code, Codex, GitHub Copilot, and Antigravity.
 
 ## Skills
 
@@ -20,7 +20,7 @@ A plugin from the `ahgraber-skills` marketplace for Claude Code, Codex, and GitH
 ## Install
 
 Skills in this plugin call on the skills in `core`.
-Claude Code installs them with this plugin; in Codex and Copilot, install them yourself as shown.
+Claude Code installs them with this plugin; in Codex, Copilot, and Antigravity, install them yourself as shown.
 
 ```bash
 # Claude Code
@@ -36,6 +36,10 @@ codex plugin add sdd@ahgraber-skills
 copilot plugin marketplace add ahgraber/skills
 copilot plugin install core@ahgraber-skills
 copilot plugin install sdd@ahgraber-skills
+
+# Antigravity; run the same commands again to update
+agy plugin install https://github.com/ahgraber/skills/tree/main/plugins/core
+agy plugin install https://github.com/ahgraber/skills/tree/main/plugins/sdd
 ```
 
 See the [plugin install guide](https://github.com/ahgraber/skills/blob/main/docs/install/plugins.md) for skill names, updates, and API keys.

@@ -2,7 +2,7 @@
 
 Sourced research: multi-source reports and current library, API, and version facts from MCP tools.
 
-A plugin from the `ahgraber-skills` marketplace for Claude Code, Codex, and GitHub Copilot.
+A plugin from the `ahgraber-skills` marketplace for Claude Code, Codex, GitHub Copilot, and Antigravity.
 
 ## Skills
 
@@ -12,7 +12,7 @@ A plugin from the `ahgraber-skills` marketplace for Claude Code, Codex, and GitH
 ## Install
 
 Skills in this plugin call on the skills in `core`.
-Claude Code installs them with this plugin; in Codex and Copilot, install them yourself as shown.
+Claude Code installs them with this plugin; in Codex, Copilot, and Antigravity, install them yourself as shown.
 
 ```bash
 # Claude Code
@@ -28,6 +28,10 @@ codex plugin add research@ahgraber-skills
 copilot plugin marketplace add ahgraber/skills
 copilot plugin install core@ahgraber-skills
 copilot plugin install research@ahgraber-skills
+
+# Antigravity; run the same commands again to update
+agy plugin install https://github.com/ahgraber/skills/tree/main/plugins/core
+agy plugin install https://github.com/ahgraber/skills/tree/main/plugins/research
 ```
 
 ## MCP servers
@@ -41,5 +45,7 @@ Privacy policy of the server provider: https://jina.ai/legal/#privacy-policy
 In Claude Code, set these options in the `/plugin` menu or with `claude plugin configure research@ahgraber-skills`:
 
 - `jina_api_key`: Raises rate limits on the Jina MCP endpoint. Optional; the endpoint also serves unauthenticated requests.
+
+Antigravity registers the servers without these options.
 
 See the [plugin install guide](https://github.com/ahgraber/skills/blob/main/docs/install/plugins.md) for skill names, updates, and API keys.

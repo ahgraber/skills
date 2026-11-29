@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "thinking",
+  "version": "4.0.1",
+  "description": "Think before building: brainstorming, elicitation interviews, visual explanation, lessons, and session handoffs.",
+  "author": {
+    "name": "ahgraber",
+    "url": "https://github.com/ahgraber"
+  },
+  "homepage": "https://github.com/ahgraber/skills",
+  "repository": "https://github.com/ahgraber/skills",
+  "license": "MIT",
+  "keywords": [
+    "brainstorming",
+    "design",
+    "diagrams",
+    "learning",
+    "handoff"
+  ],
+  "logo": ".claude-plugin/icon.png"
+}

@@ -53,11 +53,12 @@ npx skills update        # Update all installed skills
 
 ### Installing as Plugins
 
-The skills are also published as plugins for Claude Code, Codex, and GitHub Copilot (CLI and VS Code), so you can install a group of skills at once and update it with the harness's own plugin commands.
+The skills are also published as plugins for Claude Code, Codex, GitHub Copilot (CLI and VS Code), and Google Antigravity, so you can install a group of skills at once.
+Claude Code, Codex, and Copilot update plugins with their own plugin commands; Antigravity installs each plugin from its folder URL on GitHub and updates it by installing again.
 The plugins are `core`, `sdd`, `code`, `python`, `security`, `thinking`, `writing`, `research`, and `harness`; [docs/install/plugins.md](docs/install/plugins.md) lists the skills in each and covers names, updates, and the API key for the `research` plugin's Jina MCP server.
 
 Skills in every other plugin call on the skills in `core`, so install `core` alongside any plugin you choose.
-Claude Code installs it for you as a dependency; Codex and Copilot do not.
+Claude Code installs it for you as a dependency; Codex, Copilot, and Antigravity do not.
 
 ```bash
 # Claude Code (installs core automatically)
@@ -73,6 +74,10 @@ codex plugin add code@ahgraber-skills
 copilot plugin marketplace add ahgraber/skills
 copilot plugin install core@ahgraber-skills
 copilot plugin install code@ahgraber-skills
+
+# Antigravity CLI; run the same commands again to update
+agy plugin install https://github.com/ahgraber/skills/tree/main/plugins/core
+agy plugin install https://github.com/ahgraber/skills/tree/main/plugins/code
 ```
 
 Use one install method per agent: plugins or `npx skills`, not both.

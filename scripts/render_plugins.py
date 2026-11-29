@@ -5,11 +5,15 @@
 #   "pyyaml>=6.0",
 # ]
 # ///
-"""Render the plugins declared in plugins.yaml into the Claude Code plugin layout.
+"""Render the plugins declared in plugins.yaml into the Claude Code and Antigravity plugin layouts.
 
 Writes `plugins/<plugin>/.claude-plugin/plugin.json`, a README, the shared icon, and a
 copy of each listed skill per plugin, plus the repo-root `.claude-plugin/marketplace.json`
 catalog. Claude Code, Codex, and Copilot CLI all install from these files.
+
+Each plugin also gets `.antigravity-plugin/plugin.json`, and `mcp_config.json` when it
+has MCP servers, so `agy plugin install` loads it natively instead of converting the
+Claude Code manifest, which drops MCP servers.
 """
 
 from __future__ import annotations
@@ -33,6 +37,18 @@ CLAUDE_TRANSPORTS = {"streamable-http": "http", "sse": "sse", "stdio": "stdio"}
 
 # plugins.yaml uses the Agent Plugins placeholders; Claude Code prefixes both.
 CLAUDE_PLACEHOLDERS = {"${PLUGIN_ROOT}": "${CLAUDE_PLUGIN_ROOT}", "${PLUGIN_DATA}": "${CLAUDE_PLUGIN_DATA}"}
+
+# Antigravity reads a remote server from `url` and a local one from `command`, and
+# expands the Agent Plugins placeholders as written.
+ANTIGRAVITY_SERVER_FIELDS = {"streamable-http": ("url", "headers"), "stdio": ("command", "args", "env", "cwd")}
+
+# Antigravity prefers this manifest over a root `plugin.json` in a repository that
+# also ships other harnesses' manifests.
+ANTIGRAVITY_MANIFEST = Path(".antigravity-plugin") / "plugin.json"
+ANTIGRAVITY_SCHEMA = "https://antigravity.google/schemas/v1/plugin.json"
+
+# The branch the Antigravity install URLs point at; the plugins on it are the released ones.
+DEFAULT_BRANCH = "main"
 
 # Metadata fields copied from plugins.yaml into each manifest, in output order.
 MANIFEST_FIELDS = ("name", "version", "description", "author", "homepage", "repository", "license", "keywords")
@@ -241,6 +257,30 @@ def claude_plugin_manifest(meta: dict, spec: dict) -> dict:
     return out
 
 
+def antigravity_plugin_manifest(meta: dict, has_icon: bool) -> dict:
+    """Build `.antigravity-plugin/plugin.json` for one plugin.
+
+    The logo points at the Claude Code icon so the image is not stored twice.
+    Antigravity loads it for a local install; only its own Marketplace bundle,
+    which this repository does not publish to, skips dot-folders.
+    """
+    out = {"$schema": ANTIGRAVITY_SCHEMA, **_ordered(meta, MANIFEST_FIELDS)}
+    if has_icon:
+        out["logo"] = ICON_PATH.as_posix()
+    return out
+
+
+def antigravity_mcp_config(servers: dict) -> dict:
+    """Build `mcp_config.json`: the neutral servers without the `claude:` overrides."""
+    rendered = {}
+    for name, server in servers.items():
+        fields = ANTIGRAVITY_SERVER_FIELDS.get(server.get("type"))
+        if fields is None:
+            raise RenderError(f"MCP server '{name}': type '{server.get('type')}' has no Antigravity mapping")
+        rendered[name] = {key: server[key] for key in fields if key in server}
+    return {"mcpServers": rendered}
+
+
 def marketplace_entry(meta: dict, plugin: str) -> dict:
     """Build one `plugins[]` entry for the marketplace catalog."""
     return {**_ordered(meta, MANIFEST_FIELDS), "source": f"./plugins/{plugin}", **_ordered(meta, ("category",))}
@@ -264,6 +304,18 @@ def _marketplace_source(manifest: dict) -> str:
     return repository.removeprefix("https://github.com/") or manifest["marketplace"]["name"]
 
 
+def _antigravity_install(manifest: dict, names: list[str]) -> list[str]:
+    """Return the commands that install plugins into Antigravity from the repository's URL.
+
+    `agy plugin install` resolves `plugin@marketplace` against Google's catalogs alone,
+    but it clones a GitHub folder URL and installs the plugin in it.
+    """
+    repository = str((manifest.get("defaults") or {}).get("repository", "")).rstrip("/")
+    if not repository:
+        return [f"agy plugin install <path-to-this-repository>/plugins/{name}" for name in names]
+    return [f"agy plugin install {repository}/tree/{DEFAULT_BRANCH}/plugins/{name}" for name in names]
+
+
 def plugin_readme(manifest: dict, plugin: str, spec: dict, skills_root: Path) -> str:
     """Build a plugin's README: what it holds, how to install it, and any MCP setup."""
     market = manifest["marketplace"]["name"]
@@ -272,7 +324,7 @@ def plugin_readme(manifest: dict, plugin: str, spec: dict, skills_root: Path) ->
     lines = [f"# {plugin}", ""]
     if spec.get("description"):
         lines += [spec["description"], ""]
-    lines += [f"A plugin from the `{market}` marketplace for Claude Code, Codex, and GitHub Copilot.", ""]
+    lines += [f"A plugin from the `{market}` marketplace for Claude Code, Codex, GitHub Copilot, and Antigravity.", ""]
 
     lines += ["## Skills", ""]
     lines += [f"- `{skill}`: {skill_summary(skills_root / skill / 'SKILL.md')}" for skill in sorted(spec["skills"])]
@@ -283,7 +335,7 @@ def plugin_readme(manifest: dict, plugin: str, spec: dict, skills_root: Path) ->
         named = ", ".join(f"`{name}`" for name in dependencies)
         lines += [
             f"Skills in this plugin call on the skills in {named}.",
-            "Claude Code installs them with this plugin; in Codex and Copilot, install them yourself as shown.",
+            "Claude Code installs them with this plugin; in Codex, Copilot, and Antigravity, install them yourself as shown.",
             "",
         ]
     lines += [
@@ -299,6 +351,9 @@ def plugin_readme(manifest: dict, plugin: str, spec: dict, skills_root: Path) ->
         "# GitHub Copilot CLI; VS Code picks up plugins installed this way",
         f"copilot plugin marketplace add {source}",
         *[f"copilot plugin install {name}@{market}" for name in [*dependencies, plugin]],
+        "",
+        "# Antigravity; run the same commands again to update",
+        *_antigravity_install(manifest, [*dependencies, plugin]),
         "```",
         "",
     ]
@@ -320,7 +375,7 @@ def plugin_readme(manifest: dict, plugin: str, spec: dict, skills_root: Path) ->
             lines += [
                 f"- `{key}`: {option.get('description', option.get('title', ''))}" for key, option in settings.items()
             ]
-            lines.append("")
+            lines += ["", "Antigravity registers the servers without these options.", ""]
 
     if manifest["marketplace"].get("docs"):
         lines += [
@@ -356,6 +411,9 @@ def render(manifest: dict, root: Path, out_plugins: Path, out_marketplace: Path)
             copy_skill(skills_root / skill, plugin_dir / "skills" / skill, tracked)
 
         _write_json(plugin_dir / ".claude-plugin" / "plugin.json", claude_plugin_manifest(meta, spec))
+        _write_json(plugin_dir / ANTIGRAVITY_MANIFEST, antigravity_plugin_manifest(meta, icon_file is not None))
+        if spec.get("mcp"):
+            _write_json(plugin_dir / "mcp_config.json", antigravity_mcp_config(spec["mcp"]))
         (plugin_dir / "README.md").write_text(plugin_readme(manifest, plugin, spec, skills_root), encoding="utf-8")
         if icon_file is not None:
             shutil.copyfile(icon_file, plugin_dir / ICON_PATH)
