@@ -83,13 +83,6 @@ A finding can keep its original severity and still be non-blocking when the user
 Evidence classification (VERIFIED / TESTED / INSPECTED / WAIVED), the SHALL/INSPECTED → CRITICAL sufficiency rule, the waiver format and provenance check, and the citation format are defined in `references/evidence-rules.md`.
 **Read that file before Phase 4** — both the orchestrator and any subagents need it.
 
-In summary:
-
-- **VERIFIED** — externally observable artifact you can re-inspect after the run (response body, schema file, captured output).
-- **TESTED** — named, passing automated test from this verify run's suite.
-- **INSPECTED** — no execution evidence; static reading only.
-- **WAIVED** — `design.md` § Verification Waivers entry with checkable manual evidence.
-
 Hard rule: **SHALL at INSPECTED → CRITICAL** unless waived.
 Static reading is never sufficient for a SHALL.
 
@@ -140,30 +133,15 @@ Verification claims rest on observed behavior, so a green suite is the baseline 
    For machine-readable output use `pytest --junit-xml=<path>` and point subagents at the XML.
    If the runner cannot produce per-test-ID output, treat all requirements as INSPECTED and note this as a WARNING.
    Capture the output, and any JUnit XML, in this run's directory: `.specs/changes/<name>/.verify/<run-id>/test-output.log`.
-   The run id is `<YYYY-MM-DD-HHMMSS>-<short HEAD SHA>`, with `-dirty` appended when the working tree holds a change to the code or the specs since `HEAD` (`references/sdd-change-formats.md` § 7), so each report keeps the log it cites and names the code it checked.
-   Outside a git work tree, use `<YYYY-MM-DD-HHMMSS>-no-git`.
-   A `-dirty` run is advisory: the tests ran on uncommitted code that the scope check does not read, so the run reports as usual but cannot clear the change for sync.
-   Commit and run verify again for a result `sdd-sync` accepts.
-   `.verify/` is run scratch; whether git tracks it is the user's choice.
-   Before creating the run directory, run `scripts/check_verify_ignored.py <specs-root>`.
-   When it reports `first_run` (no rule ignores `.verify/`, and no `.verify/` exists under the specs root), ask the user once whether to keep verification runs out of git by adding `.verify/` to `<specs-root>/.gitignore`.
-   On yes, run it again with `--add`.
-   On no, create the directory without a rule; later runs see that `.verify/` exists and do not ask again.
-   When it reports that the specs root is not inside a git work tree, skip the question and create the run directory.
+   Read `references/test-run.md` § 1 before you create the directory: it defines the run id, the `-dirty` and `-no-git` suffixes, and the first-run `.gitignore` question.
 
 3. **If any tests fail or error**, flag each failure as CRITICAL in the report and **stop the verify run by default** — do not proceed to later phases.
    Write the report (Phase 9) with these failures before you stop, so that `sdd-sync` and the next run see this run.
-   Do not offer `code-review` or `security-scan` for a stopped run; `code-review` does not review a change whose checks fail.
+   Do not offer `code-review` or `security-scan` for a stopped run; `code-review` runs the project's hooks and test suite first, and does not start while one fails.
    A failing suite invalidates Contract, Coverage, and Coherence conclusions, and there is no reliable way to localize "affected area" without a test→requirement map.
    Re-run after fixes.
 
-   If the user explicitly says they already know about the failing suite and wants to proceed anyway, continue only in a **failing-suite override** mode:
-
-   - Keep every test failure at its original severity in the report.
-   - Record that the remaining phases are diagnostic only, not a clean verification pass.
-   - Before recommending `sdd-sync`, record the exception per `references/sdd-change-formats.md` and ensure `tasks.md` contains an unchecked remediation task.
-   - Never conclude "all applicable dimensions verified" or otherwise present the run as fully passing.
-   - The parallel-subagent gate step handles whether subagent dispatch is allowed under override; do not decide that here.
+   If the user explicitly says they already know about the failing suite and wants to proceed anyway, continue only in the **failing-suite override** mode that `references/test-run.md` § 2 defines.
 
 4. **If the project has no runnable test suite**, note this as a WARNING and continue — every requirement will land at INSPECTED at best.
 
@@ -194,24 +172,14 @@ If the gate sends you to single-agent, proceed to Phase 3 yourself.
 If the gate sends you to parallel, wait for user confirmation and resolve the model per `references/parallel-subagent-path.md` § 3.
 Then run Phase 3 and Phase 4's **Enumerate Write-Sites** step yourself, because the schema diff and the write-site enumeration are dispatch inputs.
 Dispatch per § 4 only after both are done.
-These dispatch and gating rules are purpose-built for SDD verification and take precedence over any general subagent skill (e.g. `subagent-patterns`) when verifying an SDD change.
-
-**Failing-suite override and the gate.**
-The gate table in `references/parallel-subagent-path.md` § 1 already partitions failing-suite states (rows 2 and 3): parallel dispatch is allowed under override only when the dispatch inputs explicitly carry the override state and the known overridden blockers; otherwise the gate routes to single-agent.
-Apply that table — do not improvise a separate decision here.
 
 **Audit rule.**
 If no gate-outcome announcement appears in the run, the gate was not evaluated and the next phase must not begin.
 
 ### Phase 3: Generate Schema Snapshot (if schemas configured)
 
-If `.specs/.sdd/schema-config.yaml` exists, regenerate "after" snapshots **now**, before evidence classification, so the schema diff is available as VERIFIED evidence in Phase 4.
-
-1. Generate snapshots into `.specs/changes/<name>/schemas/after/`.
-2. Compute the before→after diff and store the diff path for Phase 4 and Phase 7 to consume.
-
-If no schema config exists, apply the missing-config policy in `references/sdd-schema.md` § 4: warn when `.specs/schemas/` holds snapshots, and skip silently when it does not.
-Phase 7 is where the diff is interpreted against the spec; this phase only produces the artifact.
+Read `references/schema-checks.md` § 1 on every run.
+It generates the "after" snapshots when `.specs/.sdd/schema-config.yaml` exists, and sets the policy when it does not.
 
 ### Phase 4: Check Completeness and Evidence
 
@@ -236,197 +204,29 @@ If Phase 2 is in failing-suite override mode, passing tests from that run may st
 The output of this phase is a per-requirement evidence table that drives Phase 5 and the final report.
 On the parallel path, the orchestrator assembles this table from subagent findings during synthesis.
 
-#### Enumerate Write-Sites (orchestrator only)
+#### Change-Level Checks (orchestrator only)
 
-Cross-cutting search work — runs at the orchestrator regardless of single-agent vs. parallel path.
-Subagents do not enumerate write-sites; they consume the enumeration as a dispatch input.
+Read `references/change-level-checks.md` and run its five checks yourself, on the single-agent and the parallel path alike:
 
-For each **ADDED or MODIFIED universal SHALL** in scope, produce a list of **contract-relevant write-sites** — code locations that produce or modify the value the SHALL is over.
-See `references/sdd-change-formats.md` § 3.1 for the definition and heuristic.
-
-Procedure:
-
-1. Identify the contract-asserted value(s) named in the requirement (a persisted field, a response shape, an emitted event, etc.).
-2. Search the codebase for every code location that writes or modifies that value — use Grep, the structural graph if available (e.g., `code-review-graph` `query_graph_tool`), or repeated reads.
-3. **Scope rule.**
-   For ADDED requirements, every located write-site is in scope (all are new behavior).
-   For MODIFIED requirements, in scope is the union of (a) write-sites touched by the change diff and (b) pre-existing write-sites the modified contract now applies to — even if the change diff didn't touch them.
-   Untouched legacy code is exactly where this rule earns its keep; do not narrow enumeration to the diff.
-4. Filter out non-contract-relevant locations per the heuristic (internal helpers that don't produce contract-asserted state, pure transformations consumed by exactly one canonical writer, instrumentation-only calls).
-5. Record the enumeration as `requirement → [write-site path:line, …]`.
-
-The enumeration is the orchestrator's responsibility because:
-
-- It is cross-cutting (often spans files outside the change diff for MODIFIED).
-- It needs full tooling (Grep, graph search, repeated reads) that the per-requirement subagent context shouldn't carry.
-- Centralizing avoids subagents re-running the same search and improvising scope.
-
-The enumeration feeds Phase 5 step 4 directly, and on the parallel path it is passed verbatim to subagents in the dispatch prompt under **Implementation write-sites in scope**.
-
-If a SHALL is not universal (narrow shape, no input-space partitions) skip enumeration — single-site requirements don't need this check.
-
-#### Check Scope (Unspecified Changes)
-
-This is the inverse of Phase 4 (Completeness): for each meaningful code change, check whether a delta spec requirement covers it.
-It runs at the orchestrator regardless of single-agent vs. parallel path — subagents do not run this phase.
-
-1. **Get the code diff** for this change:
-
-   - Run `git diff <base-branch>...HEAD` (or `git diff HEAD~1..HEAD` if a single commit), capturing meaningful changes only.
-     Verify judges committed code, so uncommitted changes are out of scope; a run with them is `-dirty` and advisory (Phase 2).
-   - If no git context is available, enumerate all files touched by the change from `tasks.md` references or the user.
-
-2. **Identify meaningful changes** — changes that alter observable behavior:
-
-   - New functions, methods, classes, endpoints, or public APIs.
-   - Modified control flow, conditionals, or return values.
-   - Removed or renamed public interfaces.
-   - Schema or data model changes not already caught by Phase 3.
-   - Skip: formatting-only edits, comment edits, variable renames with no behavioral effect, and test file changes (test coverage is a separate concern).
-
-3. **Classify each meaningful change** into one of three categories:
-
-   - **In scope** — a delta spec requirement explicitly covers the behavior the change introduces or modifies.
-   - **Related** — no delta spec requirement covers it, but it touches behavior governed by a baseline spec requirement; the change is adjacent to the spec'd work but wasn't pulled into scope.
-   - **Unspecified** — no spec coverage at all, neither delta nor baseline; the change introduces or modifies behavior the spec system has no record of.
-
-4. **Flag related and unspecified changes by severity**:
-
-   - **CRITICAL**: unspecified change introduces or modifies a public API, external contract, or persisted schema.
-   - **WARNING**: related change (silently modifies baseline-governed behavior without a delta requirement) or unspecified change that alters internal logic, control flow, or error handling.
-   - **SUGGESTION**: related or unspecified minor defensive change, refactor, or cleanup that is low-risk.
-
-   In-scope changes require no finding — omit them from the report.
-
-5. Record the scope map — which changes are covered and by which requirement — so Phase 9 can include it in the report.
-   A change that is fully covered need not be mentioned; only unspecified changes appear in the report.
-
-6. If no git diff is available and file enumeration is also impossible, note this as a WARNING and skip the scope check.
-
-#### Check Value Alignment (story ceiling)
-
-This is the value-side of the scope check.
-SDD's other dimensions confirm _contract_ conformance but never _value_ conformance, so over-engineering that satisfies a contract no user needs passes silently.
-This check is the counterweight.
-It runs at the orchestrator, is change-diff-scoped (never baseline-wide), and its findings are **WARNING** by default — advisory, non-blocking.
-
-Graceful degradation: if `.specs/changes/<name>/proposal.md` has no `## User Stories` section, or `.specs/NORTH-STAR.md` is absent, note this in the report and skip the check — there is no value referent to check against.
-
-1. Read the proposal's user stories and `.specs/NORTH-STAR.md`.
-2. **Orphan requirements.**
-   For each in-scope delta requirement, check for a `Serves:` backlink to a declared story.
-   A requirement that serves no story is suspected over-engineering — flag **WARNING: requirement `<name>` serves no user story (possible gold-plating) — confirm it advances product value or cut it.**
-3. **Orphan implementation.**
-   For each meaningful code change the scope check classified _unspecified_, additionally note when it also traces to no story — the implementation-side of the same smell.
-4. **Story laddering.**
-   Check that each declared story ladders to the product north star.
-   A story with no connection to `NORTH-STAR.md` is drift from product intent — flag **WARNING: story `<slug>` does not ladder to the north star.**
-
-These are WARNING-level findings, not gates: a requirement may legitimately serve product value diffusely (shared infrastructure), so the finding prompts a confirmation rather than blocking.
-
-#### Check MODIFIED Delta Integrity (pre-sync safety)
-
-`sdd-sync` replaces each MODIFIED requirement wholesale, so any baseline scenario or sub-clause the delta block omits is silently deleted at sync.
-This check is the gate that catches that loss before sync; it runs at the orchestrator regardless of single-agent vs. parallel path.
-
-For each MODIFIED requirement in the delta specs:
-
-1. Load the matching baseline requirement from `.specs/specs/<capability>/spec.md` (same capability directory, same requirement name).
-2. Compare the baseline's scenarios and sub-clauses against the MODIFIED delta block.
-3. If the delta omits a baseline scenario or sub-clause **and** the change does not deliberately remove it (no rationale in `design.md`), flag **WARNING: MODIFIED `<name>` delta drops baseline scenario `<scenario>` — `sdd-sync` will delete it from the baseline.**
-   **Restore the full post-change requirement (`references/sdd-spec-formats.md` § 4) or document the removal in `design.md`.**
-
-A delta requirement with no matching baseline requirement is ADDED or RENAMED, not MODIFIED — out of scope for this check.
-
-For a deterministic backstop on the **scenario** part of this check, run `scripts/check_modified_completeness.py <specs-root> --change <name>` — scoped to the change under verification, matching the `sdd-sync` guard so an unrelated active change cannot fail this one.
-Omit `--change` to scan every active change, e.g. as a repo-wide pre-commit/CI gate that runs without an agent.
-It compares scenario names only and exits non-zero when the MODIFIED delta drops a baseline scenario; sub-clause and body-text loss (step 2) still needs a human read.
-Intentional drops are marked with a `<!-- modified-removes: ScenarioName -->` comment in the delta block.
-
-#### Check Spec Changes (spec-drift check)
-
-Specs may change during implementation only with the record `references/sdd-change-formats.md` § 5 requires.
-This check finds spec edits that lack that record.
-It runs at the orchestrator.
-
-Run the spec-drift check in § 5.5: diff the delta specs from the proposal commit to the working tree, and classify each hunk as a scenario change or a requirement change.
-
-- A scenario change with no `design.md` § Spec Changes entry, or with `Approved by user: pending` → **CRITICAL: scenario change `<capability>: <scenario>` has no recorded user approval.**
-- A requirement change with no `design.md` Decision entry or no dated Resolved Questions line → **CRITICAL: requirement change `<capability>: <requirement>` was not approved by the user.**
-  A rebase onto another change's synced text instead needs a § Spec Changes entry whose **Source** names that change, with a dated `Approved by user` line (`references/sdd-change-formats.md` § 5.5).
-- A scenario change that narrows what its requirement guarantees but is recorded only as a scenario change → **CRITICAL: `<capability>: <scenario>` narrows its requirement and needs approval as a requirement change.**
-- A requirement change that narrows its requirement, whose Decision entry does not state the behavior the narrowing gives up (`references/sdd-change-formats.md` § 5.2) → **CRITICAL: `<capability>: <requirement>` narrows its requirement without stating the behavior it gives up.**
-- A § Spec Changes entry whose rationale is only that the code behaves this way → **WARNING: `<capability>: <scenario>` is supported only by the code it describes.**
-- A hunk whose only change replaces one internal method, symbol, or span name with another → **WARNING: `<capability>: <requirement>` pins a call path; state the outcome instead (`references/sdd-spec-formats.md` § 1.4).**
-
-If no proposal commit exists, flag **WARNING: no proposal commit; the spec-drift check could not run** and do not report a clean pass.
+1. **Enumerate Write-Sites** for each ADDED or MODIFIED universal SHALL; the enumeration feeds Phase 5 step 4 and the subagent dispatch.
+2. **Check Scope**: classify each meaningful code change as in scope, related, or unspecified.
+3. **Check Value Alignment**: flag requirements that serve no user story and stories that do not ladder to the north star (WARNING by default).
+4. **Check MODIFIED Delta Integrity**: flag a MODIFIED delta that drops a baseline scenario or sub-clause.
+5. **Check Spec Changes**: flag spec edits since the proposal commit that lack their recorded approval.
 
 ### Phase 5: Check Contract Satisfaction
 
-Skip requirements flagged as missing in Phase 4.
-For each requirement at TESTED or VERIFIED tier, confirm the cited evidence actually demonstrates the contract claim — do not just trust the test name.
-INSPECTED-tier requirements are not contract-checked here; their tier already determined the finding in Phase 4.
-
-If Phase 2 is in failing-suite override mode, Contract findings are still useful for triage, but they do not clear the change for release or sync.
-
-For each implemented requirement at TESTED or VERIFIED:
-
-1. Read the requirement text — this is the **contract claim** (`references/sdd-spec-formats.md` § 1).
-2. Read the delta spec scenarios — concrete **evidence** sampling the claim.
-3. Inspect the cited test or output to verify each scenario holds in the executed evidence (not just in the source code).
-4. **For universal SHALL claims** (ADDED or MODIFIED), use the write-site enumeration produced in Phase 4.
-   For each enumerated write-site, check the test execution log for at least one cited test that exercises the contract _through that site_ — not just through the canonical path.
-   If a write-site has no covering test in the log, flag **CRITICAL: partition-incomplete evidence — write-site `<path:line>` for SHALL `<name>` has no test coverage.**
-   A passing test on one path is not evidence for a deduplication shortcut, retry branch, or composition step that writes the same value.
-5. **Check that the evidence covers the claim's input space.**
-   For each universal SHALL, compare the inputs the claim quantifies over with the inputs the cited evidence exercises: the write-sites from step 4, the partitions (`references/sdd-spec-formats.md` § 1.6), and generated evidence (§ 1.7).
-   For example, a requirement that says "for any query satisfying C, the system SHALL return no relevant results" is not demonstrated by tests that use only the scenario queries.
-   When § 1.7 says the claim needs generated evidence and the evidence is example tests only, flag **WARNING: `<name>` quantifies over `<input space>`, but its evidence samples only `<what the tests exercise>` — add a property or differential test.**
-   Read only the cited evidence, the enumerated write-sites, and the code they exercise.
-   Do not construct new inputs, write probe scripts, or list edges to probe; that is defect search, and the Phase 9 review handoff owns it.
-6. Flag deviations as CRITICAL (the evidence or code read in this phase contradicts the requirement or a scenario, or a write-site lacks evidence) or WARNING (partially meets the requirement, or the evidence does not cover the claim's input space).
+On the single-agent path, read `references/requirement-checks.md` § 1 and apply it to each implemented requirement at TESTED or VERIFIED.
+On the parallel path, the subagents run it; do not run it again.
 
 ### Phase 6: Check Scenario Coverage
 
-For each requirement, assess whether its scenarios meaningfully sample the contract claim.
-This is a coverage heuristic, not a formal check — it guards against requirements whose scenarios are too thin to catch a plausible failure.
-
-If Phase 2 is in failing-suite override mode, label Coverage conclusions as provisional because the suite is already known red.
-
-Coverage smells to flag as WARNING:
-
-- **Happy-path only** — every scenario describes a well-formed, success-bound case.
-  Missing boundary or adversarial cases.
-- **No precondition variation** — all scenarios share essentially the same GIVEN.
-  Fails to exercise different parts of the input space.
-- **Scenarios restate the requirement** — the scenario adds no information beyond the requirement text.
-  No independent test value.
-- **Universal claim, single scenario** — the requirement states a property over a class of inputs ("for any X", "whenever Y"), but only one scenario is provided _and_ the partition heuristic does not flag any positive signal.
-  This is a quantitative concern: the input space may be uniform but the sample size is one.
-- **Partition-incomplete coverage** — apply the partition heuristic in `references/sdd-spec-formats.md` § 1.6.
-  When a positive signal fires (lifecycle states, identity/equivalence, multi-source composition, derived-pair invariant) but scenarios cover only some partitions of the input space, flag this distinct from "single scenario."
-  This is a qualitative concern: the input space partitions into named arms and only some are sampled.
-  Example: a SHALL with identity/equivalence semantics whose only scenario covers `(novel input)` and never `(equivalent-to-existing input)` — partition-incomplete, even if multiple scenarios are present.
-
-Flag as SUGGESTION (not WARNING) if the requirement is genuinely narrow and a single scenario is adequate (e.g., "the response Content-Type SHALL be `application/json`").
+On the single-agent path, read `references/requirement-checks.md` § 2 and apply its coverage smells to each requirement.
+On the parallel path, the subagents run it; do not run it again.
 
 ### Phase 7: Check Conformance (if schemas configured)
 
-If Phase 3 produced a schema diff:
-
-1. **Schema-vs-schema diff** (before → after) — what was added, modified, removed?
-   Does this align with `schemas/expected.md` (if present)?
-2. **Schema-vs-spec cross-check**:
-   - ADDED requirements describing API or data shapes: does the schema confirm the change?
-     Flag as CRITICAL if missing.
-   - REMOVED requirements: is the corresponding schema element actually gone?
-     Flag as WARNING if still present.
-   - MODIFIED requirements: does the schema change match the new behavior?
-3. **Drift detection** — schema changes with no corresponding spec requirement: flag as WARNING ("Schema shows new `<field/endpoint>` — not covered by any requirement").
-4. **Authored schema check** — if the repo contains a committed authored schema (e.g., a hand-maintained `openapi.yaml`), diff it against the newly generated snapshot.
-   Flag genuine divergences as WARNING; tolerate documented additions (e.g., vendor extensions, computed fields) noted in `design.md`.
-
-If `schemas/expected.md` exists but Phase 3 was skipped (no `schema-config.yaml`), note this in the report — the user expected schema tracking but it was not configured.
+Read `references/schema-checks.md` § 2 when Phase 3 produced a schema diff or `schemas/expected.md` exists.
 
 ### Phase 8: Check Coherence
 
@@ -462,120 +262,7 @@ A finding a run does not notice again is not resolved.
 Detection varies between runs, so without this step a later run can pass a change an earlier run blocked, without anything having changed.
 The re-check covers findings only; it does not limit what this run looks for.
 
-Before writing the Summary, classify blocking status:
-
-- Any finding or gate outcome the skill says "must fix before proceeding," "stop," or "blocked" is **blocking** by default.
-- A blocking finding or gate outcome becomes **non-blocking for sync** only when a matching override is recorded per `references/sdd-change-formats.md`.
-- Chat-only instructions are not sufficient once the report is finalized; the override must be written into the change artifacts.
-
-For each entry in `design.md § Verification Overrides`, carry the audit record into the report:
-
-- Echo the finding, stage, reason, constraints, follow-up task, approved-by value, and recorded value.
-- If this verify run is proceeding under an override, the Summary must make that intervention explicit so later stages can recover the decision context without rereading the whole conversation.
-
-```markdown
-# Verification Report: {Change Name}
-
-**Date:** {date} **Tasks:** {N}/{M} complete
-
-## Evidence
-
-| Requirement | Level (SHALL/SHOULD/MAY) | Tier (VERIFIED/TESTED/INSPECTED/WAIVED) | Citation                                   |
-| ----------- | ------------------------ | --------------------------------------- | ------------------------------------------ |
-| {name}      | SHALL                    | TESTED                                  | `tests/path::test_name`                    |
-| {name}      | SHALL                    | WAIVED                                  | design.md § Verification Waivers → {ref}   |
-| {name}      | SHOULD                   | INSPECTED                               | (no executable evidence — flagged WARNING) |
-
-## CRITICAL
-
-- {Description of issue} — {file:line or area}
-
-## WARNING
-
-- {Description of issue}
-
-## SUGGESTION
-
-- {Description of improvement}
-
-## WAIVED
-
-- {Requirement} — manual evidence: {reference} (per design.md § Verification Waivers; provenance: {predates change | added during implementation | added after verify failure})
-
-## OVERRIDES
-
-- {blocking finding or gate outcome} — stage: {stage}; reason: {reason}; constraints: {constraints}; follow-up: {tasks.md task text}; approved by: {approved by}; recorded: {recorded}
-
-## PREVIOUS RUN
-
-- {previous run id}: {finding} — {resolved: citation | still open | no longer applies: reason}
-
-## SCOPE
-
-- {Change description} — {file:line} · {related | unspecified} (CRITICAL/WARNING/SUGGESTION)
-
-## CONFORMANCE
-
-- [x] {What schema confirmed} — {requirement name}
-- [ ] {What schema did not confirm} — {requirement name} (CRITICAL/WARNING)
-
-## Summary
-
-{1-2 sentences on overall status and recommended next step}
-```
-
-Omit empty sections (e.g., omit CONFORMANCE if no schema config exists; omit WAIVED if no waivers apply).
-
-If Phase 2 proceeded under a failing-suite override, the Summary must say so explicitly and recommend fixing or isolating the failing tests before treating the verify run as complete.
-If any blocking findings are overridden for sync, the Summary must say that the run is not a clean pass and that `sdd-sync` is permitted only under the recorded overrides.
-If the run id ends in `-dirty`, the Summary must say that the run is advisory and that `sdd-sync` needs a run on committed code; do not use the clean-pass template below.
-
-If no issues found:
-
-```text
-All applicable dimensions verified:
-- [x] Completeness
-- [x] Scope
-- [x] Contract
-- [x] Coverage
-- [x] Coherence (if design.md exists)
-- [x] Spec changes — every spec edit since the proposal commit has its recorded user approval
-- [x] Conformance (if schema-config.yaml exists)
-- [x] Evidence — every SHALL at TESTED or VERIFIED (or WAIVED with checkable manual evidence)
-
-Ready for `sdd-sync`.
-```
-
-Only include checklist items for dimensions that actually applied — match what's in the report.
-
-If the run has no remaining blockers but does include overrides, do not use the clean-pass template above.
-State instead that verification found issues the user explicitly chose not to let block sync, and that remediation remains open in `tasks.md`.
-
-#### Offer the Review Handoff
-
-Verify checks evidence; it does not search for defects.
-After the report, on every run that did not stop on a failing suite, offer `code-review` in one line.
-When the change touches a security boundary, also offer `security-scan`.
-A change touches a security boundary when it parses or classifies untrusted input, makes an authorization, sandbox, or policy decision, or handles secrets or credentials.
-
-For `code-review`, offer a review of the branch against `<base-branch>` (the branch the change will merge into), the commits this run judged, and state what you will give it.
-`code-review` builds its packet and starts the review itself, after its own checks; do not run its scripts from this skill.
-It refuses a branch review while a changed file differs from `HEAD`, so first ask the user to commit or set aside any uncommitted edits, including override and task records in `design.md` and `tasks.md`.
-A `-no-git` run has no branch to review; do not offer `code-review`.
-
-- The source of truth: the absolute path of each `specs/<capability>/spec.md` and of `design.md`, one packet `--include` each.
-  The Verification Waivers and Verification Overrides in `design.md` record decisions about this run's evidence, not the author's intent for the code; say so to the reviewer.
-- The intent: the proposal's Intent, for the user to confirm.
-- The flagged requirements: each universal SHALL that got the Phase 5 step 5 WARNING, as the requirement's name, its text, and the input space it quantifies over, in the spec's words.
-  Do not pass write-sites or this run's finding text.
-  A standard review gives them to the test adversary, and a deep review also to the list builders; never pass them to inspectors.
-  A quick review keeps no review state, so add them to its intent for the reviewer to check.
-
-For `security-scan`, pass the change's branch diff as its target.
-
-Run neither skill without the user's approval.
-If the user declines, end the run.
-A clean verify report states that the evidence covers the claims; do not present it as a finding that the code has no defects.
+Then read `references/report.md` and follow it in order: classify blocking status, carry the override records into the report, write the report from its template, choose the Summary, and offer the review handoff.
 
 ## Graceful Degradation
 
@@ -604,30 +291,13 @@ A clean verify report states that the evidence covers the claims; do not present
 - Searching for defects beyond the cited evidence: constructing inputs, writing probe scripts, or adding edges to probe or prior-run findings to subagent prompts.
   That search has no stopping point, and each run's coverage then depends on what the orchestrator wrote, so re-runs on unchanged code keep finding new defects and verify never converges.
   Report thin evidence as a WARNING and offer the review handoff (Phase 9) instead.
-- Skipping write-site enumeration (the orchestrator step within Phase 4) for ADDED or MODIFIED universal SHALL claims — a passing test on the canonical path is not evidence for a deduplication shortcut, retry branch, or composition step that writes the same contract-asserted value.
-- Narrowing write-site enumeration to the change diff for MODIFIED requirements — pre-existing legacy write-sites the modified contract now applies to are exactly the ones least likely to appear in the diff, and they need coverage too.
-- Pushing write-site enumeration into subagents — subagents operate per-requirement; cross-cutting search is orchestrator work and belongs in Phase 4's enumeration step.
-  Subagents consume the enumeration as a dispatch input.
 - Treating partition-incomplete coverage as identical to "single scenario."
   They are distinct: one is a quantitative concern (sample size of one), the other is qualitative (named partitions exist, only some are sampled).
 - Marking a requirement VERIFIED or TESTED without a checkable citation, or accepting a waiver without checkable manual evidence — both fall back to INSPECTED / CRITICAL per `evidence-rules.md`.
 - Skipping the waiver provenance check (`evidence-rules.md` § 4) — waivers added in the same branch as the implementation, especially after a failed verify, need to be surfaced.
-- Recording an override in `design.md` but failing to carry its context into the OVERRIDES section or Summary, which breaks the audit trail for later verify/sync work.
-- Persisting the verification report into the change root (or anywhere but `.verify/`) — it is a derived snapshot that goes stale the moment code or specs move; write it only to this run's directory in `.verify/`, and rely on `design.md`/`tasks.md` for the durable record.
-- Overwriting the previous run's report or test log — the report's citations then point at another run's evidence; give each run its own `.verify/<run-id>/` directory.
-- Treating a previous blocking finding that this run did not notice as resolved — re-check each one (Phase 9) and state its outcome.
-- Treating an override as a severity downgrade, or honoring a chat-only override without recording it in `design.md` and `tasks.md`.
 - Proceeding to Phase 3 without evaluating the parallel-subagent gate (the required step within Phase 2) — the gate is mandatory; if no gate-outcome announcement appears in the run, you skipped it.
   Single-agent execution is a gate result, not a default.
 - On the parallel path: re-running per-requirement phases on the orchestrator, mixing granularities, dispatching above the concurrency cap, or silently defaulting the model — see `references/parallel-subagent-path.md` § 6.
-- Skipping the scope check (the step within Phase 4) — completeness alone is not sufficient; the inverse direction (code → spec) is equally important and catches scope creep and accidental behavioral side-effects.
-- Skipping the value-alignment check (the step within Phase 4) — without it, verify confirms contract conformance but never catches value-less over-engineering, the gold-plating this dimension exists to flag.
-- Treating an orphan-requirement finding (serves no story) as CRITICAL — it is a WARNING by default; a requirement may serve product value diffusely, so the finding prompts confirmation, not a block.
-- Running the scope check only against the delta specs without also checking baseline specs — a change that silently modifies behavior already covered by a baseline requirement is still unspecified for this change.
-- Skipping the MODIFIED delta-integrity check (the orchestrator step within Phase 4) — `sdd-sync` replaces MODIFIED requirements wholesale, so a delta block that drops a baseline scenario causes silent contract deletion at sync; verify is the gate that catches it first.
-- Classifying test file changes or formatting-only edits as meaningful changes in the scope check step — the scope check targets behavioral changes, not every diff hunk.
-- Skipping the spec-drift check (the orchestrator step within Phase 4), or accepting a spec edit because its rationale sounds reasonable when the user approval line is missing.
-- Reporting a clean pass when no proposal commit exists — the spec-drift check did not run, so spec edits made during implementation are unchecked.
 
 ## References
 
@@ -638,4 +308,9 @@ A clean verify report states that the evidence covers the claims; do not present
 - `references/sdd-change-formats.md` — task format (§ 3), contract-relevant write-site definition (§ 3.1), spec-drift check (§ 5.5), and changes since a verify run (§ 7)
 - `references/sdd-schema.md` — schema evidence annotations (§ 1) and lifecycle policy (§ 4)
 - `scripts/check_modified_completeness.py` — deterministic dropped-scenario check (scenario names only, not body sub-clauses); exits non-zero on dropped baseline scenarios, wireable as a pre-commit/CI gate
+- `references/change-level-checks.md` — the five orchestrator checks of Phase 4: write-sites, scope, value alignment, MODIFIED delta integrity, spec drift
+- `references/requirement-checks.md` — contract satisfaction (Phase 5) and scenario coverage (Phase 6), shared by the orchestrator and the subagents
+- `references/schema-checks.md` — schema snapshot (Phase 3) and conformance (Phase 7)
+- `references/report.md` — blocking classification, report template, Summary rules, review handoff (Phase 9)
+- `references/test-run.md` — run-directory naming and the failing-suite override (Phase 2)
 - `scripts/check_verify_ignored.py` — reports whether git ignores `.verify/` and whether this is the repository's first verify run; `--add` writes the `.verify/` rule to `<specs-root>/.gitignore`

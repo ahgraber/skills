@@ -12,6 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `writing-tests`, `python` — review tests for false greens, tests that stay green when the code is wrong. `writing-tests` gives five questions to ask in order, requires the expected value to come from a spec, a documented contract, or a value worked out by hand instead of the code's current output, and checks that a test or repair fails against code broken on purpose. The shared Python testing reference lists the pytest forms that pass whatever the code does, and both skills ship `scripts/run_falsegreen.py`, which runs the [falsegreen](https://github.com/vinicq/falsegreen) scanner through `uvx`.
 - Plugins — the nine plugins install in Google Antigravity. Antigravity cannot add this repository as a marketplace, so `agy plugin install` takes a plugin's folder URL on GitHub, or the repository URL to install all nine; running it again updates. Each plugin loads in Antigravity's own format, so `research` registers the Jina MCP server, which Antigravity drops when it converts a Claude Code plugin. Jina runs without an API key there, and `core` is installed by hand as in Codex and Copilot. See `docs/install/plugins.md`.
 
+### Changed
+
+- `sdd-verify` — the orchestrator and its subagents apply the contract and coverage checks from one shared reference, so a single-agent run also skips the contract check for a waived requirement and reads each cited test's assertions, not only its name. A failing-suite override is recorded before the parallel-subagent gate, so the gate sees it. After an override run, the `code-review` offer says that the suite fails, so `code-review` will not start unless the user decides to review anyway.
+
+### Fixed
+
+- `sdd-verify`, `security-deep-scan` — the full instructions load in Antigravity, which reads only the first 24,000 bytes of a `SKILL.md` body. Detail used at a single step now lives in `references/`, and the skill reads it at that step.
+- `security-deep-scan` — the discovery worker brief names each phase reference by its full path in the installed skill, so a worker that starts with a fresh context can open the files it is told to follow.
+
 ## [4.0.1] - 2026-11-20
 
 ### Added

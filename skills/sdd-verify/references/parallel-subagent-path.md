@@ -84,7 +84,7 @@ Dispatch only after Phase 3 and the Phase 4 write-site enumeration are done: the
 
 Dispatch all subagents in a **single message** with multiple `Agent` tool calls so they run concurrently.
 The canonical job description for each subagent lives at `references/verify-subagent.md`.
-The shared evidence rules live at `references/evidence-rules.md`.
+The shared evidence rules live at `references/evidence-rules.md`, and the shared contract and coverage checks at `references/requirement-checks.md`.
 Dispatch **by reference** — point each subagent at those files rather than inlining the rules, so the contract stays in one place.
 
 Resolve the skill's install path (e.g., `~/.claude/skills/sdd-verify/`, `.claude/skills/sdd-verify/`, or a plugin directory) and substitute it into the template below.
@@ -95,10 +95,11 @@ Subagent prompt template:
 ```markdown
 You are a verify subagent.
 
-Read these two files end-to-end before doing any work:
+Read these three files end-to-end before doing any work:
 
 1. `<resolved_skill_root>/references/verify-subagent.md` — your job description.
 2. `<resolved_skill_root>/references/evidence-rules.md` — tier definitions, sufficiency rule, citation format.
+3. `<resolved_skill_root>/references/requirement-checks.md` — contract satisfaction and scenario coverage checks.
 
 Your specific scope:
 

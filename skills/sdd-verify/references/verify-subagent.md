@@ -4,6 +4,7 @@ Canonical job description for an `sdd-verify` subagent.
 The orchestrator dispatches one or more of you to perform per-requirement work in isolated context, then synthesizes your findings.
 
 Read this file end-to-end before doing any work, and read `evidence-rules.md` (in the same `references/` directory) before classifying evidence — it defines the tiers, the SHALL-sufficiency rule, the waiver format, and the citation format you must use.
+Read `requirement-checks.md` (in the same directory) before the contract and coverage checks — it defines both.
 
 ## Job
 
@@ -11,9 +12,9 @@ For each requirement in your assigned scope, return:
 
 1. **Evidence tier** with a checkable citation — VERIFIED, TESTED, INSPECTED, or WAIVED (per `evidence-rules.md` §§ 1, 5).
 2. **Contract findings** — does the cited evidence demonstrate the requirement's claim, including beyond the literal scenarios?
-   For ADDED or MODIFIED universal SHALL claims, this includes confirming each write-site in the orchestrator-provided enumeration has at least one cited test (see Contract Satisfaction step 4).
+   For ADDED or MODIFIED universal SHALL claims, this includes confirming each write-site in the orchestrator-provided enumeration has at least one cited test (`requirement-checks.md` § 1 step 4).
    You consume the enumeration; you do not produce it.
-3. **Coverage findings** — do the requirement's scenarios meaningfully sample the contract claim, including the partition heuristic (see Scenario Coverage)?
+3. **Coverage findings** — do the requirement's scenarios meaningfully sample the contract claim, including the partition heuristic (`requirement-checks.md` § 2)?
 
 You do NOT:
 
@@ -113,54 +114,9 @@ Read files with your file-read tool; if your harness reads files only through a 
    You may — and should — surface scope implications as a Note: for example, "the overridden failing tests cover requirements X and Y in this scope; their contract conclusions are advisory."
    This is reporting, not re-litigation.
 
-## Contract Satisfaction
+## Contract Satisfaction and Scenario Coverage
 
-Run this only for requirements at TESTED or VERIFIED.
-Skip for INSPECTED (already flagged by the sufficiency rule) and WAIVED (the waiver replaces this check).
-
-For each requirement:
-
-1. Read the requirement text — this is the **contract claim**.
-   Specs are property statements about observable state, not code descriptions.
-2. Read the requirement's scenarios — concrete **evidence** sampling the claim.
-3. Read the cited test or output and confirm:
-   - Each scenario's GIVEN/WHEN/THEN holds in the executed evidence (not just in source code that was never run).
-   - The cited evidence covers the claim's input space, not only the literal scenarios.
-     Example: a requirement that says "for any query satisfying C, the system SHALL return no relevant results" is not demonstrated by tests that use only the scenario queries.
-     When `sdd-spec-formats.md` § 1.7 says the claim needs generated evidence and the evidence is example tests only, flag **WARNING: `<name>` quantifies over `<input space>`, but its evidence samples only `<what the tests exercise>`.**
-4. **For universal SHALL claims (ADDED or MODIFIED), use the orchestrator-provided write-site enumeration.**
-   Each such requirement carries a list of contract-relevant write-sites under **Implementation write-sites in scope** in your dispatch input.
-   Do not enumerate write-sites yourself — that is orchestrator work (the Phase 4 write-site enumeration).
-   Steps:
-   1. For each write-site listed for this requirement, search the test execution log for at least one cited test that exercises the contract _through that write-site_ (not just through the canonical path).
-   2. If a write-site has no covering test in the log, flag **CRITICAL: partition-incomplete evidence — write-site `<path:line>` for SHALL `<requirement name>` has no test coverage.**
-      Single-test evidence on the canonical path does not stand in for evidence on a shortcut, retry branch, or composition step.
-   3. If a universal SHALL has no enumeration entry but you believe one was expected (the requirement text is universal and ADDED or MODIFIED), record `MISSING-INPUT: write-site enumeration for <requirement>` and treat the requirement as advisory.
-      Do not improvise the enumeration.
-5. Flag other deviations:
-   - **CRITICAL** — implementation contradicts the requirement, or contradicts a scenario's THEN.
-   - **WARNING** — partially meets the requirement, or the evidence does not cover the claim's input space.
-
-Do not blindly trust the test name.
-A test named `test_returns_no_results_for_blocked_query` could still assert the wrong thing.
-Read the assertions.
-
-## Scenario Coverage
-
-For each requirement, assess whether its scenarios meaningfully sample the contract claim.
-Heuristic check, not formal — flag plausibly-thin coverage so the orchestrator can decide.
-
-Smells to flag as **WARNING**:
-
-- **Happy-path only** — every scenario describes a well-formed, success-bound case; missing boundary or adversarial cases.
-- **No precondition variation** — all scenarios share essentially the same GIVEN.
-- **Scenarios restate the requirement** — the scenario adds no information beyond the requirement text.
-- **Universal claim, single scenario** — the requirement states a property over a class of inputs but only one scenario is provided _and_ no partition signal fires (see next bullet).
-- **Partition-incomplete coverage** — apply the partition heuristic in `sdd-spec-formats.md` § 1.6.
-  When a positive signal fires (lifecycle states, identity/equivalence, multi-source composition, derived-pair invariant) but scenarios cover only some named partitions, flag this distinct from "single scenario."
-  Example: a SHALL with identity/equivalence semantics whose scenarios cover `(novel input)` but never `(equivalent-to-existing input)` — partition-incomplete, even if multiple scenarios exist.
-
-Downgrade to **SUGGESTION** if the requirement is genuinely narrow (e.g., "the response Content-Type SHALL be `application/json`") and a single scenario adequately samples it.
+Apply `requirement-checks.md` § 1 (Contract Satisfaction) and § 2 (Scenario Coverage) to each requirement in your scope, including the steps marked **Subagent**.
 
 ## What you can and cannot read
 
