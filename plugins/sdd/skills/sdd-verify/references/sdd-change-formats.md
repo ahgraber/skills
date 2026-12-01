@@ -299,6 +299,9 @@ A requirement change is any of these:
 - A change that touches the proposal's Out of scope or Resolved Questions.
 - A change to a design decision that traces to a user decision.
 
+A requirement's text is every line between its `### Requirement:` heading and its first `#### Scenario:` heading.
+The `Serves:` line and the `> Previously:` line are requirement text, so an edit to either is a requirement change (§ 5.5 classifies it by that position).
+
 Get the user's approval before implementing a requirement change.
 Record it in the same commit as the code:
 

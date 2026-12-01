@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `sdd`, `sdd-apply`: clarify that edits to `Serves:` and `> Previously:` lines require user approval as requirement changes.
+
 ## [4.1.0] - 2026-11-29
 
 ### Added
@@ -669,3 +675,4 @@ MINOR, fixes bump PATCH.
 [4.0.0]: https://github.com/ahgraber/skills/compare/skills-v3.6.0...skills-v4.0.0
 [4.0.1]: https://github.com/ahgraber/skills/compare/skills-v4.0.0...skills-v4.0.1
 [4.1.0]: https://github.com/ahgraber/skills/compare/skills-v4.0.1...skills-v4.1.0
+[unreleased]: https://github.com/ahgraber/skills/compare/skills-v4.1.0...HEAD

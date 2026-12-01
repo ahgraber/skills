@@ -203,6 +203,7 @@ Read § 5 before you edit any spec text.
   At the end of the turn, list the scenario changes for the user and ask for approval.
   If one turn produces 5 or more agent-choice scenarios, stop and ask the user before continuing.
 - **Requirement changes:** adding, removing, or rewording a requirement, narrowing a scenario, a breaking change, or anything that touches Out of scope or Resolved Questions.
+  The `Serves:` line and the `> Previously:` line are requirement text, so an edit to either is a requirement change.
   Stop and get the user's approval before implementing.
   Record a Decision entry in `design.md` and a dated Resolved Questions line in the proposal, in the same commit as the code.
 - **Scope changes:** a change to the proposal's scope is a requirement change.
