@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.2] - 2026-12-05
+
 ### Changed
 
 - `writing-tests`, `formal-verification` — suggest [Ephyra](https://github.com/datadog-labs/ephyra) for agent-driven property-based testing. A coding agent writes the generator and rewrites it to reach code that the generated inputs have not run. The harness is a Rust crate, and the code under test can be in any language. `formal-verification` suggests it when the code cannot be reshaped for proof.
@@ -688,4 +690,5 @@ MINOR, fixes bump PATCH.
 [4.0.1]: https://github.com/ahgraber/skills/compare/skills-v4.0.0...skills-v4.0.1
 [4.1.0]: https://github.com/ahgraber/skills/compare/skills-v4.0.1...skills-v4.1.0
 [4.1.1]: https://github.com/ahgraber/skills/compare/skills-v4.1.0...skills-v4.1.1
+[4.1.2]: https://github.com/ahgraber/skills/compare/skills-v4.1.1...skills-v4.1.2
 [unreleased]: https://github.com/ahgraber/skills/compare/skills-v4.1.1...HEAD

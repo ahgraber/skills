@@ -1,6 +1,6 @@
 {
   "name": "core",
-  "version": "4.1.1",
+  "version": "4.1.2",
   "description": "Skills the other plugins call on: subagent dispatch, assessing feedback, and commit messages.",
   "author": {
     "name": "ahgraber",

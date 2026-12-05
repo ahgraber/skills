@@ -1,7 +1,7 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "thinking",
-  "version": "4.1.1",
+  "version": "4.1.2",
   "description": "Think before building: brainstorming, elicitation interviews, visual explanation, lessons, and session handoffs.",
   "author": {
     "name": "ahgraber",
