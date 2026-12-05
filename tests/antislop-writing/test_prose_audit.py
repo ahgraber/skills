@@ -133,6 +133,64 @@ def test_uniform_length_run_flags_metronome():
     assert not any("near-identical" in flag for flag in pa.rhythm_stats(pa.split_sentences(varied))["flags"])
 
 
+def test_low_spread_flags_even_cadence_across_document():
+    lengths = [12, 14, 16, 13, 15, 17, 14, 12, 16, 15, 13, 14, 16, 15, 12, 17]
+    even = " ".join(" ".join(["word"] * n) + "." for n in lengths)
+    stats = pa.rhythm_stats(pa.split_sentences(even))
+    assert any("vary little" in flag for flag in stats["flags"])
+    varied_lengths = [5, 28, 12, 40, 9, 19, 33, 7, 15, 26, 11, 38, 6, 21, 30, 14]
+    varied = " ".join(" ".join(["word"] * n) + "." for n in varied_lengths)
+    assert not any("vary little" in flag for flag in pa.rhythm_stats(pa.split_sentences(varied))["flags"])
+
+
+def test_low_spread_needs_enough_sentences():
+    few = " ".join(" ".join(["word"] * 14) + "." for _ in range(5))
+    assert not any("vary little" in flag for flag in pa.rhythm_stats(pa.split_sentences(few))["flags"])
+
+
+def test_extract_body_strips_fences_nested_in_list_items():
+    doc = (
+        "Prose before the steps stays.\n\n"
+        "1. Run the build:\n\n"
+        "   ```sh\n"
+        "   tool build — done...\n"
+        "   ```\n\n"
+        "   The build prints a summary when it finishes.\n\n"
+        "~~~text\n"
+        "tilde fenced output — here\n"
+        "~~~\n\n"
+        "Prose after the steps stays.\n"
+    )
+    body = pa.extract_body(doc)
+    assert "tool build" not in body
+    assert "tilde fenced output" not in body
+    assert "The build prints a summary when it finishes." in body
+    assert "Prose before the steps stays." in body
+    assert "Prose after the steps stays." in body
+
+
+def test_extract_body_unclosed_nested_fence_keeps_later_prose():
+    doc = (
+        "1. Run it:\n\n"
+        "   ```sh\n"
+        "   tool run\n\n"
+        "The warning is important and stays in the body.\n\n"
+        "```text\n"
+        "top-level example output\n"
+        "```\n\n"
+        "Closing prose stays as well.\n"
+    )
+    body = pa.extract_body(doc)
+    assert "The warning is important and stays in the body." in body
+    assert "top-level example output" not in body
+    assert "Closing prose stays as well." in body
+
+
+def test_extract_body_unclosed_top_level_fence_keeps_prose():
+    doc = "```sh\ntool run\n\nThe prose after a fence that never closes stays.\n"
+    assert "The prose after a fence that never closes stays." in pa.extract_body(doc)
+
+
 def test_self_answered_question_flags_staged_answer():
     staged = (
         "The team shipped the feature on time. The result? Devastating. "

@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `antislop-writing` — for a draft of 500 words or more, the audit dispatches two subagents in parallel: a tells lens that checks the draft against the catalog of tells and reports overclaims first, and a reader lens that reads it as the intended reader and reports where that reader gets lost or cannot act. Both report without editing, and the main agent does the rewriting. A new optional `scripts/parse_audit.py` parses the draft with spaCy and flags long subject-verb gaps and reduced relative clauses at rates well above a signed human corpus. Its first run downloads about 220 MB; when the agent cannot run it, the agent's report opens with the skip and the command that fills the cache.
+
 ### Changed
 
+- `antislop-writing` — the skill is reorganized into a six-step workflow (outline as claims, an optional sample, writing each section from its facts, audit, rewrite from the findings, mechanics) and thirteen drafting rules. Sentence length now follows the thought: Simplified Technical English governs only the sentences of a numbered step, so explanation is no longer pushed toward short, even sentences. New rules cover headings that must make sense read alone, the exact term the reader meets in the tool's output over a plain paraphrase, and claims stated no wider than their evidence. The technical register asks for coherent output excerpts that trim only noise, how-to guides that open with the reader's problem and its cost, and definitions placed where the reader first needs them. The catalog of tells adds the negated noun ("reports nothing" for "does not report anything").
+- `antislop-writing` — `prose_audit.py` flags a document whose sentence lengths barely vary (standard deviation under 6 words over 15 or more sentences), excludes fenced code nested in list items from the prose it measures, and tells the writer to rank the facts in a sentence that joins three with "and" instead of splitting it.
 - `sdd`, `sdd-apply`: clarify that edits to `Serves:` and `> Previously:` lines require user approval as requirement changes.
 
 ## [4.1.0] - 2026-11-29

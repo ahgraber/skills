@@ -4,11 +4,11 @@ Read the exemplars for the jobs your piece does before composing; after drafting
 The target is their texture — how they rank facts, where the short sentences land, when a device is allowed to appear — not their topics or their shapes.
 Imitate the stance, not the outline: these passages deliberately differ in shape so that no single structure becomes a template.
 
-Every target passage is quoted from the skill author's published writing (see `ATTRIBUTION.md`), with mechanical tics normalized: hyphens standing in for dashes became em dashes, one redundant "etc." was dropped, one ampersand was spelled out.
+Every target passage is quoted from the skill author's writing (see `ATTRIBUTION.md`), with mechanical tics normalized: hyphens standing in for dashes became em dashes, one redundant "etc." was dropped, one ampersand was spelled out.
 What remains — dense parentheticals, informal verdicts, an occasional sentence adverb — are idiosyncrasies of one human writer's prose, not patterns to transfer.
 What transfers is the ranking, the rhythm, and the discipline about devices.
 
-Most entries pair the target with a **near-miss**: text that breaks no ban and still reads machine-made.
+Most entries pair the target with a **near-miss**: text that does not break a ban and still reads machine-made.
 Learning to see why the near-miss fails is the point of this file.
 The last two entries instead pair a target with **the tell** it licenses — the earned use of a device the tells catalog bans — so the discrimination is visible in both directions.
 
@@ -30,6 +30,41 @@ Target:
 Two long mechanism sentences frame a four-word pivot.
 The closing sentence is a genuine causal loop stated as one — drift makes the work harder, harder work breeds delegation, delegation breeds trust, trust amplifies drift — not a triad for cadence.
 The near-miss carries the same facts and no banned tokens; it fails because every clause holds equal rank and no pivot ever lands.
+
+## Making the case for a tool: name the failure, then chain cause to consequence
+
+This entry has two near-misses, both real drafts of the same README introduction that the author rejected.
+The first defines terms the reader already knows and gives one flat fact per sentence; the second cuts the first down until the reasons are gone.
+
+Near-miss 1 (rejected as "obviously ai written"):
+
+> c10r helps developers and AI coding agents find code and inspect what a change could affect.
+> Coding agents often inspect only the files they are editing.
+> Without a model of code outside those files, they can miss how a change affects the rest of the project.
+> Grep, a command that searches text, returns matching lines without ranking their relevance to the task.
+> Broad searches can fill an agent's context, the limited text it can use at once, before it starts making a change.
+
+Near-miss 2 (rejected because the cut removed what the reader needed):
+
+> Coding agents miss code outside the files they edit.
+> Text search returns every match, unranked, and fills the agent's context.
+> You hit the same problem in unfamiliar code.
+
+Target (the author's rewrite):
+
+> Coding agents, limited by their context windows, cannot maintain a comprehensive mental map of a codebase.
+> This limitation leads to obvious failure modes: task myopia and search inefficiency.
+>
+> Since an agent is only familiar with the files it is working on, it may duplicate functionality or add sprawl, make unintentionally breaking changes, or make conflicting architectural decisions.
+> Since the agent does not innately know what else depends on the code it changes, it fails to assess the blast radius and implications of its decisions and changes.
+>
+> When navigating the codebase, the agent searches with grep (or ripgrep), which return every line that matches, in arbitrary, unsorted order.
+> On a large codebase, one search can fill a substantial portion of the available context window with irrelevant or distracting mentions, leading to high token utilization, premature compaction, and off-target focus.
+
+The target names two failures with established terms (task myopia, search inefficiency) and then gives each its own paragraph, where a cause leads to concrete costs the reader recognizes: duplicated code, breaking changes, premature compaction.
+Its sentences run long because each one carries a cause and its effect.
+The first near-miss has the same facts but stops each sentence at the fact, and it spends clauses defining grep and context for a reader who uses both daily.
+The second near-miss is short and plain, and it does not give the reader a reason to care: it asserts the problem without the consequences that make it a problem.
 
 ## Arguing — open on the claim; coin the label only after the argument pays for it
 
@@ -55,7 +90,7 @@ The near-miss uses the same label three times and never makes the argument — a
 
 Slop (the catalog reflex):
 
-> #### Semantic Kernel
+> ### Semantic Kernel
 >
 > Microsoft's agent framework. Nonstandard abstractions. Feature churn. Python/Java parity lags.
 

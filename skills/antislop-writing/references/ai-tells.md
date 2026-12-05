@@ -1,138 +1,137 @@
 # AI Writing Tells
 
-A single de-duplicated catalog of the patterns that mark text as machine-generated.
-Most tells are symptoms of one reflex: engineered symmetry and promotional polish, the default voice a model reaches for when left alone.
-A second reflex, compression, packs a meaning into the fewest words and leaves the reader to unpack it.
-Its entries are "Noun stacks," "Ad-hoc noun-to-verb," "Things that act like people," "Dropped signposts," and "Long reach."
-The two reflexes call for opposite fixes: symmetry and polish are cured by cutting, compression by restoring the words a reader parses with.
-Entries are organized by linguistic level and tagged by how to fix them.
+This catalog lists the patterns that mark prose as machine-written, grouped by linguistic level.
+Each entry is tagged by how you fix it:
 
-- **[strip]** — a surface tic removable without touching meaning (a token, a mark, a formatting habit).
-  A checklist or find-replace pass handles it.
-- **[rewrite]** — a structural or rhetorical reflex that encodes a move, not a token.
-  You cannot find-replace it; return to what the passage is actually asserting and re-draft.
+- `[strip]` marks a surface tic, such as a word, a mark, or a formatting habit, that you can remove or replace without changing what the sentence says.
+- `[rewrite]` marks a structural habit, such as a repeated contrast or a sentence that hides its actor.
+  Removing the words leaves the structure, so go back to what the passage asserts and write it again.
 
-Stripping tics while the reflex still runs is a losing game: surface-laundered text — em-dashes and "delve" removed — still reads as machine-made, because the structure is the signal.
-Fix the [rewrite] tells first; the [strip] pass is cleanup.
+Fix the `[rewrite]` entries first.
+Text with every `[strip]` tic removed still reads as machine-written when its structure is unchanged, so the `[strip]` pass is cleanup after the rewrite.
 
-Any one of these used once may be fine.
-The tell is density: several together in a stretch, or one repeated down the page.
+Most patterns are acceptable once; the tell is several close together, or one pattern repeated through the piece.
+Where an entry says that a single instance fails, as with a decorative figure in technical prose, the entry overrides this rule.
+
+Two kinds of pattern need opposite fixes.
+Symmetry and promotional polish (forced triads, repeated contrasts, inflated significance) need cutting.
+Compression (noun stacks, nouns used as verbs, things given a person's verb, a dropped "that", a subject far from its verb) needs the missing words put back.
 
 ## Contents
 
-1. [Lexical](#1-lexical-word-choice) — word and phrase choice
-2. [Syntactic](#2-syntactic-sentence-patterns) — sentence-level constructions
-3. [Discourse and structure](#3-discourse-and-structure) — paragraph and document shape
-4. [Rhetorical stance](#4-rhetorical-stance-the-ai-voice) — the "AI voice" and its posture toward the reader
-5. [Formatting and markup](#5-formatting-and-markup) — marks, decoration, artifacts
+1. [Lexical](#1-lexical-word-choice): word and phrase choice
+2. [Syntactic](#2-syntactic-sentence-patterns): sentence-level constructions
+3. [Discourse and structure](#3-discourse-and-structure): paragraph and document structure
+4. [Rhetorical stance](#4-rhetorical-stance-the-ai-voice): the writer's posture toward the reader
+5. [Formatting and markup](#5-formatting-and-markup): marks, decoration, and artifacts
 
 ---
 
 ## 1. Lexical (word choice)
 
-Mostly \[strip\]: swap the word, keep the sentence.
-Watch for clusters — one "leverage" is noise, five style-words in a paragraph is the fingerprint.
+Most entries here are `[strip]`: replace the word and keep the sentence.
+Watch for clusters; one "leverage" means little, while five style words in one paragraph mark the text.
 
 ### Magic adverbs — [strip]
 
-Adverbs that inflate a mundane observation into false significance: "quietly," "deeply," "fundamentally," "remarkably," "arguably."
-Avoid: "quietly orchestrating workflows," "the one that quietly suffocates everything else."
+An adverb such as "quietly", "deeply", "fundamentally", "remarkably", or "arguably" makes an ordinary observation sound significant.
+Avoid: "quietly orchestrating workflows", "the one that quietly suffocates everything else".
 Fix: delete the adverb, or state the significance with a fact.
 
 ### "Delve" and the AI vocabulary — [strip]
 
-A family of over-reached words: delve, utilize, leverage (verb), robust, streamline, harness, certainly, additionally, moreover.
-Empirically the strongest lexical signal — the post-2023 shift in published prose is a shift in style words, not content.
-Avoid: "Let's delve into the details," "leverage these robust frameworks."
-Fix: plainer word or omit — "look at," "use."
+A set of words that models use far more than people do: delve, utilize, leverage (as a verb), robust, streamline, harness, certainly, additionally, moreover.
+Studies of published prose since 2023 find that the shift is in style words like these, not in content (see `ATTRIBUTION.md`).
+Avoid: "Let's delve into the details", "leverage these robust frameworks".
+Fix: use the plain word, or omit it: "look at", "use".
 
-### "Tapestry," "landscape," and ornate nouns — [strip]
+### "Tapestry", "landscape", and ornate nouns — [strip]
 
-Grandiose nouns where a plain one would do: tapestry (anything interconnected), landscape (any field), plus paradigm, synergy, ecosystem, realm, interplay.
-Avoid: "the rich tapestry of human experience," "navigating the complex landscape of modern AI."
+A grand noun stands where a plain one would do: tapestry for anything interconnected, landscape for any field, and paradigm, synergy, ecosystem, realm, and interplay.
+Avoid: "the rich tapestry of human experience", "navigating the complex landscape of modern AI".
 Fix: name the actual thing.
 
 ### Press-release phrases — [strip]
 
-Figures of speech worn smooth by repetition: game-changer, perfect storm, low-hanging fruit, move the needle, paradigm shift, silver bullet, sea change, tip of the iceberg, double-edged sword.
+A figure of speech worn smooth by repetition does not do any work: game-changer, perfect storm, low-hanging fruit, move the needle, paradigm shift, silver bullet, sea change, tip of the iceberg, double-edged sword.
 Orwell's first rule covers them: never use a figure of speech you are used to seeing in print.
-The dead-metaphor entry in §3 handles the other failure, a fresh image repeated until it dies.
-The test: a phrase that would sit unremarked in any company's press release is doing no work in yours.
-Avoid: "a perfect storm of factors made this a genuine game-changer."
-Fix: say what the phrase stands in for — which factors coincided, how far the needle moved.
+If a phrase would sit unremarked in any company's press release, it does not say anything specific in yours.
+The "Dead metaphor" entry in section 3 covers the other failure, a fresh image repeated until it dies.
+Avoid: "a perfect storm of factors made this a genuine game-changer".
+Fix: say what the phrase stands for: which factors coincided, and how far the needle moved.
 
 ### Copula avoidance ("serves as") — [strip]
 
-Replacing "is/are/has" with pompous alternatives — serves as, stands as, marks, represents, features, boasts.
-The repetition penalty pushes models off the plain copula toward fancier verbs.
+The writer replaces "is", "are", or "has" with a grander verb: serves as, stands as, marks, represents, features, boasts.
+Models are trained to avoid repeating words, and the plain copula is the word they avoid.
 Avoid: "The building serves as a reminder of the city's heritage."
-Fix: use is/are/has when accurate — "The building is a reminder..."
+Fix: use "is", "are", or "has" where it is accurate: "The building is a reminder of the city's heritage."
 
 ### Empty intensifiers — [strip]
 
-"very," "highly," "extremely," "incredibly" propping up a weak adjective.
+"Very", "highly", "extremely", and "incredibly" prop up a weak adjective.
 Fix: cut the intensifier, or replace the pair with a stronger single word or a fact.
 
 ### Stacked qualifiers — [strip]
 
-Hedges piled one on another until every claim sounds uncertain: "it could potentially be argued that the policy might have some effect."
-Watch for: "to be fair," "it's also possible," "could potentially," "might arguably," "in some cases it may."
-Fix: keep the hedges the source supports and cut the rest — "The policy may affect outcomes."
-If cutting them leaves a claim the source does not support, the defect is the overstatement underneath which itself requires a rewrite.
-Editorial register draws the line at flinching from a conclusion already earned (see `register-editorial.md`).
+Hedges pile up until every claim sounds uncertain: "it could potentially be argued that the policy might have some effect".
+Watch for "to be fair", "it's also possible", "could potentially", "might arguably", and "in some cases it may".
+Fix: keep the hedges the source supports and cut the rest: "The policy may affect outcomes."
+If the claim without its hedges says more than the source supports, the claim itself is the defect, and you need to rewrite it.
+The editorial register puts the limit at hedging a conclusion the evidence already supports (see `register-editorial.md`).
 
 ### Filler transitions — [strip]
 
-Connectives that signal a turn without making one: "it's worth noting," "it bears mentioning," "importantly," "interestingly," "notably."
+A connective signals a turn without making one: "it's worth noting", "it bears mentioning", "importantly", "interestingly", "notably".
 Avoid: "It's worth noting that this approach has limitations."
-Fix: delete the transition and state the point, or make the real connection explicit.
+Fix: delete the transition and state the point, or state the real connection.
 
 ### Invented concept labels — [rewrite]
 
-Abstract compound labels that sound analytical without being grounded: a domain word plus paradox / trap / creep / divide / vacuum / inversion — "the supervision paradox," "the acceleration trap," "workload creep."
-They name a thing to skip the argument.
-Multiple in one piece is a strong slop signal.
+The writer coins an abstract label that sounds analytical and does not have an argument behind it, usually a domain word plus paradox, trap, creep, divide, vacuum, or inversion: "the supervision paradox", "the acceleration trap", "workload creep".
+The label names a conclusion so the writer can skip the argument for it, and several in one piece are a strong signal.
 Fix: make the argument, or use the established term if one exists.
-The earned exception: a coined label that substitutes for the argument — "the supervision paradox," asserted and never shown — fails, while a label that names a result the passage has already proven — a "verification tax" coined after the mechanism is argued — is craft.
-The test is payment order: the argument buys the label before the label appears.
+A label is craft when the passage has already proved what it names: a "verification tax" coined after the mechanism is argued earns its place, while "the supervision paradox", asserted and never shown, does not.
+The argument comes first, and the label follows it.
 
 ### Noun stacks — [rewrite]
 
-Three or more nouns in a modifier chain, with the relations between them left for the reader to work out: "dry-run write prevention," "existing xfailed lazy-intermediate Lookup behavior," "a horror movie soundtrack generator."
-The stack often produces a word pair the reader has never seen ("class-time shutdown requirement"), and it can bracket two ways, as in the headline "Squad Helps Dog Bite Victim."
-Fix: unpack the relations with verbs and prepositions — "new tests check that a dry run writes nothing."
-An established compound ("HTTP request header," "unit test suite") is a term, not this tell; the test is whether the reader has met the whole phrase before.
-Invented concept labels above are one kind of noun stack.
+Three or more nouns form a modifier chain and leave the relations between them for the reader to work out: "dry-run write prevention", "existing xfailed lazy-intermediate Lookup behavior", "a horror movie soundtrack generator".
+A stack often forms a phrase the reader has never seen ("class-time shutdown requirement"), and it can group two ways, as in the headline "Squad Helps Dog Bite Victim".
+Fix: give the nouns their relations back with verbs and prepositions: "new tests check that a dry run does not change anything".
+An established compound such as "HTTP request header" or "unit test suite" is a term; the test is whether the reader has met the whole phrase before.
+Invented concept labels are one kind of noun stack.
 
-### Ad-hoc noun-to-verb — [strip]
+### Nouns used as verbs — [strip]
 
-A noun used as a verb where no such verb is in common use: "calendar it," "footnote it," "ticket this."
-The reader has to stop and reanalyze the word's part of speech.
-Fix: use the conventional verb phrase — "add it to your calendar," "put it in a footnote," "open a ticket for this."
-Conventionalized conversions ("email," "bottle," "google") are fine.
+The writer uses a noun as a verb where no such verb is in common use: "calendar it", "footnote it", "ticket this".
+The reader has to stop and work out what part of speech the word is.
+Fix: use the conventional verb phrase: "add it to your calendar", "put it in a footnote", "open a ticket for this".
+Conversions that are already conventional, such as "email", "bottle", and "google", are fine.
 
 ---
 
 ## 2. Syntactic (sentence patterns)
 
-Mostly \[rewrite\]: the construction is the tell, so you must recast the sentence, not swap a word.
+Most entries here are `[rewrite]`: the construction is the tell, so you recast the sentence; replacing one word does not fix it.
 
 ### Negative parallelism — [rewrite]
 
-"It's not X — it's Y." The single most-identified AI tell.
-Manufactures false profundity by framing everything as a surprising reframe.
-Includes the causal variant "not because X, but because Y." One can sharpen a point; three in a piece insults the reader.
+"It's not X; it's Y" is the most widely recognized AI tell.
+It presents every point as a surprising correction, which makes ordinary claims sound profound.
+The causal variant "not because X, but because Y" is the same device.
+One contrast can sharpen a point; three in one piece become a rhythm the reader notices.
 Avoid: "It's not bold.
 It's backwards." / "Half the bugs you chase aren't in your code.
 They're in your head."
-Fix: state the main point directly — "Memory is a navigable workspace with structure," not "Memory is not a flat index; it is a navigable workspace."
-Keep at most one contrast per stretch.
-The move survives syntax swaps: "X rather than Y," "X instead of Y," and "X, not Y" are the same device as "It's not X — it's Y," and banning one surface form inflates the others — revision passes that cut the em-dash form to zero have been measured raising total contrast density above the original.
-Count the move, not the token: keep a contrast only where the reader would otherwise believe Y, about one per page, none in headings.
+Fix: state the main point directly: "Memory is a navigable workspace with structure."
+"X rather than Y", "X instead of Y", and "X, not Y" are the same device in other syntax, so removing one form tends to increase the others; count every form together.
+Keep a contrast only where the reader would otherwise believe Y, at about one per page, and do not put one in a heading.
+When a contrast does correct a real belief, the positive statement usually reads better.
 
 ### "Not X. Not Y. Just Z." countdown — [rewrite]
 
-Negating two or more things to build tension before the reveal, faking a narrowing toward truth.
+The writer negates two or more things to build tension before the reveal, as if narrowing toward the truth.
 Avoid: "Not a bug.
 Not a feature.
 A fundamental design flaw."
@@ -140,375 +139,367 @@ Fix: lead with Z and support it.
 
 ### Self-answered rhetorical question ("The X? A Y.") — [rewrite]
 
-Posing a question nobody asked, then answering it in the next clause for drama.
+The writer asks a question no reader asked, then answers it at once for drama.
 Avoid: "The result?
 Devastating." / "The scary part?
 This attack vector is perfect for developers."
-Fix: make the assertion directly — "The result was devastating."
+Fix: make the assertion directly: "The result was devastating."
 
 ### Anaphora abuse — [rewrite]
 
-Repeating a sentence opening several times in quick succession.
+Several sentences in a row open with the same words.
 Avoid: "They assume users will pay.
 They assume developers will build.
 They assume ecosystems will emerge."
-Fix: consolidate into one sentence, or vary the openings and keep only what earns its place.
+Fix: combine them into one sentence, or vary the openings and keep only the sentences that carry information.
 
 ### Tricolon abuse — [rewrite]
 
-The rule-of-three run into the ground, often stacked or extended to four and five.
-One tricolon is elegant; three back-to-back is a pattern-matching failure.
+The writer groups items in threes by habit, often several groups in a row, or extends the pattern to four and five.
+One group of three can be elegant; three groups in a row are a reflex.
 Avoid: "Products solve problems; platforms create worlds.
-Products scale linearly; platforms scale exponentially. ..."
-Fix: keep the list to what is real — two items if there are two, five if there are five.
+Products scale linearly; platforms scale exponentially."
+Fix: list what is there: two items if there are two, five if there are five.
 
 ### Superficial "-ing" tails — [rewrite]
 
-A present-participle phrase tacked onto a sentence to inject significance that says nothing: "highlighting its importance," "reflecting broader trends," "underscoring its role as a dynamic hub."
+A participle phrase added to the end of a sentence claims significance and does not say anything: "highlighting its importance", "reflecting broader trends", "underscoring its role as a dynamic hub".
 Avoid: "...contributing to the region's rich cultural heritage."
-Fix: delete the tail, or split into a sentence with a direct verb and a real claim.
+Fix: delete the tail, or make it a sentence with a direct verb and a real claim.
 
 ### False ranges ("from X to Y") — [rewrite]
 
-"From X to Y" implies a spectrum with a meaningful middle; the model uses it to list two loosely related things.
-Avoid: "From innovation to cultural transformation" — nothing is in between.
-Fix: list the items plainly, or name the actual spectrum.
+"From X to Y" implies a scale with a meaningful middle; models use it to join two loosely related things.
+Avoid: "From innovation to cultural transformation", where nothing lies between the two.
+Fix: list the items plainly, or name the actual scale.
 
 ### Gerund fragment litany — [rewrite]
 
-After a claim, a stream of verbless fragments illustrating it: "Fixing small bugs.
+After a claim, a series of verbless fragments illustrates it: "Fixing small bugs.
 Writing straightforward features.
 Implementing well-defined tickets."
-The first sentence already said everything; the fragments add cadence and word count.
-Fix: cut the fragments, or fold one concrete example into the sentence.
+The claim already said everything, and the fragments add only cadence and length.
+Fix: cut the fragments, or fold one concrete example into the claim.
 
 ### Things that act like people — [rewrite]
 
-An inanimate subject with an active verb that normally takes a person or an animal, used as shorthand for a longer plain phrase: "this asymmetry bites" (causes failures), "`is_file()` swallows that and returns False" (catches the error), "the whole conversation is eating its own tail."
-Readers use animacy to parse a sentence, and the mismatch forces a second reading.
-Fix: name what happens in plain words — "this asymmetry causes failures," "`is_file()` catches the error and returns `False`."
-Conventional verbs for software and documents ("returns," "accepts," "raises," "lists") are not this tell.
-"Abstraction or document as agent" (§4) is the related case where a concept or the text itself acts in order to sound authoritative.
+An inanimate subject takes a verb that normally needs a person or an animal, as shorthand for a longer plain phrase: "this asymmetry bites" (causes failures), "`is_file()` swallows that and returns False" (catches the error), "the whole conversation is eating its own tail".
+Readers use animacy to parse a sentence, so the mismatch makes them read it twice.
+Fix: name what happens in plain words: "this asymmetry causes failures", "`is_file()` catches the error and returns `False`".
+Conventional verbs for software and documents, such as "returns", "accepts", "raises", and "lists", are not this tell.
+"Abstraction or document as agent" in section 4 is the related case, where a concept or the text itself acts in order to sound authoritative.
 
 ### Dropped signposts — [strip]
 
-An optional "that" or relative pronoun removed so the reader cannot see where a clause starts: "the fix the reviewer flagged in the second pass broke the build," "make sure the config the installer writes is valid."
-Human writers keep the optional word more often when the clause that follows is long or hard to predict.
-Fix: restore "that" where a clause begins after a noun or after verbs like "make sure," "found," and "said" — "the fix that the reviewer flagged in the second pass broke the build."
+The writer removes an optional "that" or relative pronoun, so the reader cannot see where a clause starts: "the fix the reviewer flagged in the second pass broke the build", "make sure the config the installer writes is valid".
+People keep the optional word more often when the clause after it is long or hard to predict.
+Fix: restore "that" where a clause begins after a noun, or after verbs such as "make sure", "found", and "said": "the fix that the reviewer flagged in the second pass broke the build".
 A short, predictable clause can go without it ("the file I sent").
+
+### Negated noun ("verb no noun") — [strip]
+
+The writer negates the object instead of the verb: "the change breaks no rule", "Sentinel adds no declarations and reports nothing", "a standard review dispatches no list builder", "the function has no side effects".
+The clipped form reads as terse spec-speak, and repeated through a piece it makes the prose tiring.
+Fix: negate the verb: "the change does not break a rule", "Sentinel does not add a declaration, nor does it report anything", "the function does not have side effects".
+In an instruction, write "Do not edit the file", not "Edit no file".
 
 ### Long reach — [rewrite]
 
-A subject separated from its verb, or a modifier separated from what it modifies, by a long stretch of other words: "A cat who can always get up and away is a much calmer cat."
+A long stretch of words separates a subject from its verb, or a modifier from what it modifies: "A cat who can always get up and away is a much calmer cat."
 The reader holds the open phrase in memory until the sentence closes it.
-Fix: put the long part last, or split it out — "A cat is much calmer when it can always get up and leave."
+Fix: put the long part last, or split it out: "A cat is much calmer when it can always get up and leave."
 
 ---
 
 ## 3. Discourse and structure
 
-All \[rewrite\]: these operate above the sentence and survive a token-level pass untouched.
-Audit structure before polishing clauses.
+Every entry here is `[rewrite]`: these patterns work above the sentence, so a word-level pass leaves them intact.
+Check the structure before you polish clauses.
 
 ### Short punchy fragment paragraphs — [rewrite]
 
-Very short sentences or fragments set as standalone paragraphs for manufactured emphasis.
+Very short sentences or fragments stand as separate paragraphs to manufacture emphasis.
 Avoid: "He published this.
 Openly.
 In a book.
 As a priest."
-Fix: rejoin into sentences that carry the thought; reserve a lone short sentence for one genuine beat.
+Fix: join them into sentences that carry the thought, and keep a lone short sentence for one real beat.
 
 ### Listicle in a trench coat — [rewrite]
 
-A listicle disguised as prose by opening each item with "The first...
-The second...
-The third..."
-Often what a model does after being told to stop making lists.
+A list poses as prose by opening each paragraph with "The first...", "The second...", "The third...".
+Models often do this after being told to stop making lists.
 Avoid: "The first wall is...
 The second wall is...
 The third wall is..."
-Fix: write real paragraphs with topic sentences, or an honest list if the items are short and parallel.
+Fix: write paragraphs with topic sentences, or use an honest list if the items are short and parallel.
 
 ### Fragment-stack catalog entries — [rewrite]
 
-A heading or bold label followed by verbless noun-phrase fragments and ad-hoc bullets describing one item: "A self-hosted file-management platform.
+A heading or bold label sits over verbless fragments that describe one item: "A self-hosted file-management platform.
 13.9k stars.
 Go backend, vanilla-JS frontend."
-Endemic in tool surveys, landscape docs, and design docs, and routinely rationalized as "reference structure."
-It is neither prose nor reference — a reference entry is N items sharing one fixed field-set, while this is one thing narrated with the verbs deleted.
-Fix: write the entry as sentences with a subject ("Filestash is..."); keep a genuine comparison matrix (N items against the same columns) as a table.
+This form is common in tool surveys, landscape documents, and design docs, where writers defend it as reference structure.
+A reference entry is one of many items that share a fixed set of fields; this is one item described with the verbs deleted.
+Fix: write the entry as sentences with a subject ("Filestash is..."), and keep a real comparison of many items against the same columns as a table.
 
-### Bookmark headings — [rewrite]
+### Headings that name a topic without helping the reader — [rewrite]
 
-A heading that names its topic or promises "why/what/how" without carrying the answer.
+In a piece read straight through, a heading that only names its topic or promises "why", "what", or "how" makes the reader read the section to learn its point.
 Avoid: `## What the catalog measures` / `### The provider, and why it is the constrained role`.
-Fix: assert the section's claim — `## Three roles, one contract each` / `### Search: the index must commit inside the metadata transaction`.
-A label with an appended promise ("The thesis, in one line") that then runs for paragraphs breaks its own promise.
+Fix: state the section's claim: `## Three roles, one contract each` / `### Search: the index must commit inside the metadata transaction`.
+A label that promises brevity ("The thesis, in one line") and then runs for paragraphs breaks its own promise.
+In a piece readers navigate, such as documentation or a reference, a conventional title ("How X works"), the thing's name, or the reader's question is the right heading; the tell there is a heading that squeezes the section into a summary phrase ("Read answers and their limits").
 
 ### Obvious-instruction sentences — [rewrite]
 
-Sentences that tell the reader to do what reading already implies, or that restate the previous sentence.
-Avoid: after "The three roles are the metadata store, the blob store, and the search provider," cutting "Read each candidate against all three."
-Fix: delete; open with the substantive claim instead.
+A sentence tells the reader to do what reading already implies, or restates the sentence before it.
+Avoid: after "The three roles are the metadata store, the blob store, and the search provider," the sentence "Read each candidate against all three."
+Fix: delete it and open with the substantive claim.
+Before you delete, check that the sentence does not link its neighbors; a sentence that carries the thread from one idea to the next stays (SKILL.md drafting rule 6).
 
 ### Empty "not one thing" openers — [rewrite]
 
-A nondescript subject plus a setup device: "A backend is not one thing," "X is more than just Y."\
-Fix: lead with the concrete claim and an informative subject — "A backend plays up to three roles, each with its own contract."
+A vague subject meets a setup device: "A backend is not one thing", "X is more than just Y".
+Fix: lead with the concrete claim and an informative subject: "A backend plays up to three roles, each with its own contract."
 
 ### Arguing with no one — [rewrite]
 
-Answering an objection, or rejecting an alternative, that appears nowhere else in the piece.
-The pre-emptive defense answers a critic the text never names; the fake alternative raises an option only so it can be dismissed.
-Both are usually leftovers from an earlier draft, and several unrelated rejections in a stretch is a stronger signal than one.
+The text answers an objection, or rejects an alternative, that appears nowhere else in the piece.
+A pre-emptive defense answers a critic the text never names, and a fake alternative raises an option only to dismiss it.
+Both are usually left over from an earlier draft, and several unrelated rejections close together are a stronger signal than one.
 Avoid: "I'm not saying X." / "Don't get me wrong."
 Fix: delete the defense and state the claim it was guarding.
-Where a reader would genuinely weigh the alternative, keep it and give the real reason it loses; where the piece attributes an objection to a named source and answers it in full, that is argument, not this tell.
-Editorial register runs on answered counterarguments, so judge by whether anyone holds the position (see `register-editorial.md`).
+Where a reader would really weigh the alternative, keep it and give the real reason it loses; an objection attributed to a named source and answered in full is argument.
+The editorial register runs on answered counterarguments, so judge by whether anyone holds the position (see `register-editorial.md`).
 
 ### Fractal summaries — [rewrite]
 
-"Tell them what you'll say; say it; tell them what you said" applied at every level — every subsection, section, and the document each get a summary.
-Avoid: "In this section we'll explore...\
-[3000 words] ...as we've seen in this section."
-Fix: cut the throat-clearing and the recap; let the content stand.
+"Tell them what you'll say; say it; tell them what you said" is applied at every level, so each subsection, each section, and the document all get a summary.
+Avoid: "In this section we'll explore... [3,000 words] ...as we've seen in this section."
+Fix: cut the preview and the recap, and let the content stand.
 
 ### Signposted conclusion — [rewrite]
 
-Announcing the ending with "In conclusion," "To sum up," "In summary."
-Competent writing does not need to declare that it is concluding.
-Fix: end on the substantive last point; delete the signpost.
+The writer announces the ending with "In conclusion", "To sum up", or "In summary", and the announcement does not give the reader anything.
+Fix: end on the last substantive point, and delete the signpost.
 
 ### One-point dilution — [rewrite]
 
-A single argument restated ten ways across thousands of words to feel comprehensive — the same thesis with new metaphors and framings, adding nothing.
-Fix: make the point once, support it, and stop; cut the circular restatement.
+The writer restates a single argument many ways across thousands of words, with new metaphors and framings that do not add anything, so that it feels comprehensive.
+Fix: make the point once, support it, and stop.
 
 ### Content duplication — [rewrite]
 
-Whole sections or paragraphs repeated near-verbatim, a sign of a model losing track in a long piece.
-Fix: delete the duplicate; keep the stronger instance.
+Whole sections or paragraphs repeat almost word for word, which happens when a model loses track of a long piece.
+Fix: delete the duplicate and keep the stronger version.
 
 ### Register drift — [rewrite]
 
-A sudden shift in voice, formality, or vocabulary partway through a piece — a crisp technical section that lapses into marketing, or a formal memo that turns chatty — often the seam between a human passage and a generated one.
-Fix: choose the target register and hold it end to end; smooth the seam.
+The voice, formality, or vocabulary shifts partway through a piece: a precise technical section lapses into marketing, or a formal memo turns chatty.
+The shift often marks the join between a passage a person wrote and a generated one.
+Fix: choose the target register, hold it from start to end, and rewrite the join.
 
 ### Dead metaphor — [rewrite]
 
-Latching onto one metaphor and repeating it five to ten times across the piece.
-Avoid: "walls and doors" used thirty times; "the ecosystem needs ecosystems to build ecosystem value."
+The writer latches onto one metaphor and repeats it five to ten times across the piece.
+Avoid: "walls and doors" used thirty times; "the ecosystem needs ecosystems to build ecosystem value".
 Fix: introduce a metaphor once, use it, and move on.
-In technical or instructional register the test is the work the figure does, not the count — the precision-lost test from the diction checklist, not a presence rule.
-A metaphor that genuinely clarifies or compresses earns its place, even on first use and even here.
-What fails on first use is decorative substitution: a vivid word swapped for a plain one that carries the same meaning — "shape" for structure, "rung" for level, "budget" for effort — ornament that makes the reader decode an image where a term would land faster.
-That is the copula-avoidance class (§1), fixed on sight; it is not the developed-analogy class, which is licensed when it clarifies.
-Judge whether the figure clarifies, not whether it is figurative.
-The earned-coinage exception still holds: a term the argument pays for before it appears (the "verification tax" case under "Invented concept labels") is craft, not decoration.
+In technical and instructional prose, judge a figure by the work it does, not by how often it appears.
+A metaphor that clarifies earns its place, even on first use.
+What fails on first use is decorative substitution: a vivid word in place of a plain one with the same meaning, such as "shape" for structure, "rung" for level, or "budget" for effort, which makes the reader decode an image where a term would be faster.
+Fix decorative substitution on sight, as you would copula avoidance.
+A term the argument has already earned, such as the "verification tax" under "Invented concept labels", is craft.
 
 ### Historical-analogy stacking — [rewrite]
 
-Rapid-fire listing of companies or tech eras to build false authority — especially common in technical writing.
+The writer lists companies or eras in quick succession to borrow authority, especially in technical writing.
 Avoid: "Apple didn't build Uber.
 Facebook didn't build Spotify.
 Stripe didn't build Shopify."
-Fix: keep the one analogy that earns its place and develop it.
+Fix: keep the one analogy that does work, and develop it.
 
 ### "Despite its challenges" formula — [rewrite]
 
-Acknowledging problems only to dismiss them on a fixed beat: "Despite its [positives], [subject] faces challenges...
+The writer acknowledges problems only to dismiss them, on a fixed pattern: "Despite its [positives], [subject] faces challenges...
 Despite these challenges, [optimistic close]."
 Fix: state the real obstacle and what follows from it, or cut the gesture.
 
 ### Engineered symmetry — [rewrite]
 
-The governing reflex, above the paragraph: the default "smart-take" voice, balanced and tidy because that is the cheap default.
-It survives a token pass because no single word is wrong.
-Spot it by structure — antithesis on a loop, forced triads, convergence scaffolding ("three teams independently converged... this is not accidental"), sweeping closers ("won the first fifty years; it will win the next ten").
-Fix: rewrite toward prose a person would sign; keep at most one contrast per stretch, list what is real, state findings without the drumroll, and close on a concrete claim.
+This is the balanced, tidy voice that several entries above share, and it survives a word-level pass because no single word is wrong.
+Find it by structure: contrasts on a loop, forced groups of three, convergence scaffolding ("three teams independently converged... this is not accidental"), and sweeping closers ("won the first fifty years; it will win the next ten").
+Fix: keep at most one contrast per stretch, list what is there, state a finding without first announcing it, and close on a concrete claim.
 
 ---
 
 ## 4. Rhetorical stance (the "AI voice")
 
-All \[rewrite\]: these are a posture toward the reader and the material, not a phrase.
+Every entry here is `[rewrite]`: each is a posture toward the reader and the material, not a phrase.
 
-The next two entries share one reflex — performing wisdom and authority rather than transmitting the point.
-It is a second engine of slop alongside engineered symmetry, and it hides in explanatory and instructional prose, where each figure is used once and so slips past the density rule that governs dead metaphor.
-The unifying test: does the line draw attention to itself as writing?
-Where the register's job is transparency — technical, instructional, most professional prose — a sentence the reader admires as prose has already failed.
-Editorial and persuasive writing recalibrates this: one earned maxim is a legitimate device there, so apply both tells by the register (see `register-editorial.md`).
+The first two entries perform wisdom and authority in place of stating the point.
+They appear in explanatory and instructional prose, where each figure is used only once and so escapes the density rule that applies to dead metaphor.
+Ask whether the line draws attention to itself as writing.
+In technical, instructional, and most professional prose, the reader needs to see through the sentence to its content, so a sentence the reader admires as prose has failed.
+In editorial and persuasive writing one earned maxim is a legitimate device, so judge both entries by the register (see `register-editorial.md`).
 
 ### Maxim as instruction (sententious voice) — [rewrite]
 
-Casting a directive or a plain fact as a general truth or a crafted definition, so the line reads as wisdom instead of instruction.
-Signatures: a short, self-contained declarative that generalizes; an emphatic tail ("and nothing else," "is what needs an argument," "becomes permanent"); definitional cadence stated for resonance.
+The writer casts a directive or a plain fact as a general truth or a crafted definition, so the line reads as wisdom where the reader needed an instruction.
+Look for a short, self-contained statement that generalizes, an emphatic ending ("and nothing else", "is what needs an argument", "becomes permanent"), or a definition phrased for its sound.
 Avoid: "Refactor changes the shape of working code and nothing else." / "A shim added for safety becomes permanent." / "Backups you have not tested are backups you do not have."
-Fix: state the directive or fact plainly — "Refactor changes code structure only; it does not change behavior." / "Test your backups; an untested backup may not restore."
-The test: could the line be an epigraph or a poster?
-If it reads as a maxim, rewrite it as the instruction it stands for.
+Fix: state the directive or fact plainly: "Refactor changes code structure only; it does not change behavior." / "Test your backups; an untested backup may not restore."
+If the line could serve as an epigraph or a poster, rewrite it as the instruction it stands for.
 
 ### Abstraction or document as agent — [rewrite]
 
-Making an abstract noun, or the text itself, the subject of a vivid, agentive verb, so a concept appears to act and no one is named as doing the work.
-The reified cousin of copula avoidance (§1) and self-narration below.
+An abstract noun, or the text itself, is the subject of an active verb, so a concept appears to act and no one is named as doing the work.
+This is the abstract form of copula avoidance (section 1) and is related to self-narration (below).
 Avoid: "This report recommends caution." / "The data demands a rethink." / "Verification licenses the change." / "Requirements arrive from three places."
-Fix: name the real actor — the writer, the reader, you, the system — and the concrete action.
-"We recommend caution." / "A change is safe only once verification confirms it."
-The test: is the subject a concept or the text itself, doing a verb only a person could?
-Point to the actor and the action.
+Fix: name the real actor (the writer, the reader, you, or the system) and the concrete action: "We recommend caution." / "A change is safe only once verification confirms it."
 
 ### Significance and stakes inflation — [rewrite]
 
-Everything is world-historical; a post about API pricing becomes a meditation on civilization.
-Watch for: pivotal, crucial, vital, testament, "marks a shift," "will define the next era," "reshape how we think about everything."
+The writer makes everything world-historical, so a post about API pricing becomes a meditation on civilization.
+Watch for "pivotal", "crucial", "vital", "testament", "marks a shift", "will define the next era", and "reshape how we think about everything".
 Fix: state the specific consequence at its actual scale.
 
 ### Promotional tone — [rewrite]
 
-Marketing adjectives in place of description: vibrant, stunning, world-class, groundbreaking, must-visit, nestled, seamless.
-Fix: neutral description plus a concrete detail.
+Marketing adjectives stand in for description: vibrant, stunning, world-class, groundbreaking, must-visit, nestled, seamless.
+Fix: describe the thing neutrally and add a concrete detail.
 
 ### Notability padding — [rewrite]
 
-Name-dropping media, vague "coverage" claims, follower counts with no relevance.
-Fix: one specific, relevant example, or cut it.
+The writer drops the names of media outlets, makes vague claims of "coverage", or cites follower counts that do not bear on the point.
+Fix: give one specific, relevant example, or cut the claim.
 
 ### Vague attribution — [rewrite]
 
-Claims pinned to unnamed authorities — "experts say," "observers note," "industry reports," "some critics argue" — often inflating one source into many.
-If you can't name the source, you don't have one.
-Fix: name a source or remove the claim.
+A claim is pinned to unnamed authorities, such as "experts say", "observers note", "industry reports", or "some critics argue", often turning one source into many.
+Fix: name the source, or remove the claim.
 
 ### Vague connection — [rewrite]
 
-Asserting that two things are related without naming the relation: "associated with," "in association with," "connected to," "in connection with," "linked to," "tied to."
-"He was associated with the leadership of ExampleCorp" hides whether he ran the company, sat on its board, or consulted for it.
-The sibling of vague attribution above: that entry covers an unnamed source, this one an unnamed relation.
+The writer asserts that two things are related without naming the relation: "associated with", "in association with", "connected to", "in connection with", "linked to", "tied to".
+"He was associated with the leadership of ExampleCorp" does not say whether he ran the company, sat on its board, or consulted for it.
+Vague attribution hides the source; this entry covers the hidden relation.
 Avoid: "The concerts were organised in connection with the anniversary celebrations."
-Fix: name the relationship the source gives — "The concerts were part of the anniversary celebrations."
-Where the source does not state the relation, leave the vague wording; inventing a specific one to satisfy this entry is a worse failure than the tell.
+Fix: name the relation the source gives: "The concerts were part of the anniversary celebrations."
+Where the source does not state the relation, keep the vague wording, because a specific relation you invented is a worse failure than the tell.
 
 ### Fabricated or broken citations — [rewrite]
 
-Sources shaped like rigor with nothing behind them: broken links, invalid DOIs or ISBNs, page numbers that do not exist, search-result links used as sources, or references to sections, tables, works, or "see also" entries that are tangential, point nowhere, or were never written.
-The encyclopedic cousin of vague attribution.
-Fix: verify every link and identifier, cite the specific source or cut the claim, and remove cross-references that do not land.
+A citation looks rigorous and does not have anything behind it: a broken link, an invalid DOI or ISBN, a page number that does not exist, a search-results link used as a source, or a reference to a section, table, work, or "see also" entry that is tangential, points nowhere, or was never written.
+Fix: check every link and identifier, cite the specific source or cut the claim, and remove cross-references that point nowhere.
 
 ### "Here's the kicker" false suspense — [rewrite]
 
-Transitions promising a revelation before an unremarkable point: "here's the thing," "here's where it gets interesting," "here's what most people miss."
-Fix: deliver the point without the drumroll.
+A transition promises a revelation before an ordinary point: "here's the thing", "here's where it gets interesting", "here's what most people miss".
+Fix: state the point without the buildup.
 
 ### "Think of it as" patronizing analogy — [rewrite]
 
-Reflexively reaching for "think of it as..." or "it's like a...," assuming the reader needs a metaphor for everything — often one less clear than the concept.
+The writer reaches for "think of it as..." or "it's like a..." by habit, as if the reader needed a metaphor for everything, and the metaphor is often less clear than the concept.
 Avoid: "Think of it like a highway system for data."
-Fix: explain the thing directly; add an analogy only when it genuinely clarifies.
+Fix: explain the thing directly, and add an analogy only when it makes the concept clearer.
 
 ### "Imagine a world where" futurism — [rewrite]
 
-Selling an argument by opening with "imagine" and a list of wonderful consequences of agreeing.
-Fix: make the case from evidence, not a guided daydream.
+The writer sells an argument by asking the reader to imagine the good things that follow from agreeing.
+Fix: make the case from evidence.
 
 ### False vulnerability — [rewrite]
 
-Performed self-awareness — breaking the fourth wall or "admitting" a bias in a polished, risk-free way.
+The writer performs self-awareness, breaking the fourth wall or admitting a bias in a polished, risk-free way.
 Avoid: "And yes, I'm openly in love with the platform model." / "This is not a rant; it's a diagnosis."
-Fix: cut it, or make the admission specific and consequential.
+Fix: cut it, or make the admission specific and give it a consequence.
 
 ### "The truth is simple" — [rewrite]
 
-Asserting that a point is obvious, clear, or simple instead of proving it.
-If you have to say it's clear, it probably isn't.
+The writer asserts that a point is obvious, clear, or simple in place of showing it, and the assertion usually marks a point that needs support.
 Avoid: "History is unambiguous on this point." / "The reality is simpler and less flattering."
-Fix: show the point; delete the claim of obviousness.
+Fix: show the point, and delete the claim that it is obvious.
 
 ### "Let's break this down" pedagogy — [rewrite]
 
-The teacher-student voice imposed on expert readers: "let's unpack this," "let's explore," "let's dive in."
-Fix: just present the material.
+The writer takes a teacher's voice with expert readers: "let's unpack this", "let's explore", "let's dive in".
+Fix: present the material.
 
 ### Moral instruction — [rewrite]
 
-Analysis that stops and turns into a sermon: "governments must act now," "this cannot be allowed to continue," "we should all recognize that...," "it is vital that people understand..."
+The analysis stops and becomes a sermon: "governments must act now", "this cannot be allowed to continue", "we should all recognize that...", "it is vital that people understand...".
 The reader gets a verdict where the evidence should be.
-Fix: state the case and its consequence and let the imperative follow — "the case for acting is strong, and each quarter of delay costs about $2m."
+Fix: state the case and its consequence, and let the imperative follow: "the case for acting is strong, and each quarter of delay costs about $2m."
 
 ### Preamble and self-narration — [rewrite]
 
-Text that narrates the work instead of doing it: a paragraph restating the task before answering, an overlong recap of what changed, "in this piece I will argue," or a draft's leftover process notes.
-Fix: cut it and open on the substance; the work shows itself.
+The text describes the work in place of doing it: a paragraph that restates the task before answering, an overlong recap of what changed, "in this piece I will argue", or process notes left from a draft.
+Fix: cut it and open on the substance.
 
 ### Sycophancy and chatbot leakage — [strip]
 
-Excessive praise or agreement, and assistant-to-user phrases bleeding into the text: "Great question," "Of course," "Hope this helps," "Let me know."
-Fix: remove, unless the medium is genuinely a message where the courtesy is normal (see the correspondence register).
+Excess praise or agreement, or phrases from an assistant's replies, appear in the text: "Great question", "Of course", "Hope this helps", "Let me know".
+Fix: remove them, unless the piece is a message where that courtesy is normal (see `register-correspondence.md`).
 
 ### Generic positive conclusions — [rewrite]
 
-Ending on unearned optimism with no specifics: "the future looks bright," "the possibilities are endless."
+The piece ends on optimism with no specifics: "the future looks bright", "the possibilities are endless".
 Fix: close on a concrete next step, fact, or open question.
 
-### Formulaic challenges/future sections — [rewrite]
+### Formulaic challenges and future sections — [rewrite]
 
-A boilerplate "Challenges" or "Future outlook" section with no specific obstacles or dates.
+A boilerplate "Challenges" or "Future outlook" section does not name a specific obstacle or date.
 Fix: name the concrete obstacle, date, or action, or drop the section.
 
 ---
 
 ## 5. Formatting and markup
 
-Mostly \[strip\]: mechanical habits and artifacts.
-Real writers typing in an editor produce straight quotes and plain lists.
+Most entries here are `[strip]`: mechanical habits and leftover artifacts.
+A person typing in an editor produces straight quotes and plain lists.
 
 ### Em-dash overuse — [strip]
 
-Compulsive em-dashes for dramatic pauses and asides; a human might use two or three in a piece, a model twenty.
-Fix: replace most with commas, parentheses, or periods.
+The writer uses em dashes for every pause and aside; a person might use two or three in a piece, a model twenty.
+Fix: replace most of them with commas, parentheses, or periods.
 
-### Bold-first bullets — [strip]
+### Bold labels on list items — [strip]
 
-Every list item opening with a bolded keyword or label — a hallmark of model markdown.
-Fix: in body prose, dissolve into sentences; in a genuine list, drop the bold unless it is a true term being defined.
-
-### Inline-header vertical lists — [strip]
-
-List items that each begin with a bold label and a colon, standing in for paragraphs.
-Fix: convert to normal prose or a clean list.
+Each list item opens with a bold keyword or a bold label and a colon, and the items stand in for paragraphs.
+Fix: in body prose, turn the items into sentences; in a real list, drop the bold unless the label is a term being defined.
 
 ### Unicode decoration — [strip]
 
-Arrows (→, ⇒), and smart/curly quotes and apostrophes where a typist would produce straight quotes and `->`.
-Fix: straighten quotes; replace arrows with words or `->`.
+Arrows (→, ⇒) and curly quotes and apostrophes appear where a person typing would produce `->` and straight quotes.
+Fix: straighten the quotes, and replace each arrow with a word or `->`.
 
 ### Emojis — [strip]
 
-Decorative emoji in headings, bullets, or prose.
-Fix: remove.
+Decorative emoji appear in headings, list items, or prose.
+Fix: remove them.
 
 ### Title-case headings — [strip]
 
-Headings in Title Case where the house style is sentence case.
-Fix: sentence-case them.
+Headings use Title Case where the house style is sentence case.
+Fix: change them to sentence case.
 
 ### Subject lines in body text — [strip]
 
-An email-style "Subject:" line embedded in prose.
-Fix: remove.
+An email-style "Subject:" line appears inside prose.
+Fix: remove it.
 
 ### Knowledge-cutoff disclaimers — [strip]
 
-"As of my last update," "based on the information available to me."
-Fix: remove; supply a verified fact if one is needed.
+The text says "as of my last update" or "based on the information available to me".
+Fix: remove the disclaimer, and supply a verified fact if the reader needs one.
 
 ### Placeholder and phrasal templates — [strip]
 
-Scaffolding left in the text: "This section will cover...," "[Insert example here]."
-Fix: replace with real content or delete.
+Scaffolding is left in the text: "This section will cover...", "[Insert example here]".
+Fix: replace it with real content, or delete it.
 
 ### Generator and markup artifacts — [strip]
 
-Stray tokens and breakage left by a model or a paste: generator markers like "oaicite," "contentReference," or a trailing "+1"; broken or mismatched markup; generic terms capitalized as if proper nouns; a stray "Subject:" line; a table used to hold prose rather than rows.
+A model or a paste leaves stray tokens and broken markup: generator markers such as "oaicite", "contentReference", or a trailing "+1"; broken or mismatched markup; generic terms capitalized as if they were proper nouns; or a table that holds prose in place of rows.
 Fix: delete the artifact, lowercase the generic term, and repair the markup.

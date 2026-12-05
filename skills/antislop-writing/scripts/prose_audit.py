@@ -6,7 +6,7 @@
 """Mechanical prose-audit tripwires for the antislop-writing skill.
 
 Report-only: measures sentence rhythm (including staccato and uniform-length
-runs), contrast-move constructions, heavy and-coordination, shape proxies for
+runs, and low variation across the whole document), contrast-move constructions, heavy and-coordination, shape proxies for
 three rewrite-class tells (self-answered questions, anaphora, false ranges),
 and punctuation densities in a markdown document's body prose, then lists the
 stretches each tripwire flags. The counts flag text for rereading; the reread
@@ -28,7 +28,7 @@ import re
 import statistics
 import sys
 
-# Starting heuristics (see SKILL.md workflow step 5).
+# Starting heuristics (see SKILL.md workflow step 4).
 LONG_SENTENCE_WORDS = 30
 SHORT_SENTENCE_WORDS = 12
 LONG_RUN_LIMIT = 2  # more than this many consecutive long sentences flags
@@ -41,6 +41,13 @@ UNIFORM_TOLERANCE = 2  # word-count spread that still counts as near-equal
 UNIFORM_MIN_WORDS = 8  # uniform runs of shorter sentences are parataxis's job
 ANAPHORA_RUN = 3  # consecutive sentences opening with the same two words flags
 SHORT_ANSWER_WORDS = 6  # an answer this short after a question reads as staged
+# Whole-document spread: an even, rapid cadence of medium-short sentences
+# escapes the run checks above. Calibrated on a small set of documentation
+# pages, where accepted pages had a sentence-length stdev of 7.6 to 10.4 words
+# and rejected ones mostly 3.5 to 6.2; a page with mostly short procedural
+# prose can sit below the floor legitimately, so the flag asks for a reread.
+SPREAD_FLOOR_WORDS = 6.0  # a stdev below this flags low variation
+SPREAD_MIN_SENTENCES = 15  # too few sentences for a stable stdev below this
 
 # Densities measured on one signed human corpus (38 blog posts, ~46k body
 # words). A point of reference for reading the report, not a target: another
@@ -75,7 +82,8 @@ CONTRAST_PATTERNS: dict[str, re.Pattern[str]] = {
 }
 
 _FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
-_CODE_FENCE = re.compile(r"^(```|~~~).*?^\1\s*$", re.DOTALL | re.MULTILINE)
+_FENCE_OPEN = re.compile(r"^([ \t]*)(`{3,}|~{3,})")
+_FENCE_CLOSE = re.compile(r"^[ \t]*(`{3,}|~{3,})[ \t]*$")
 _SHORTCODE = re.compile(r"\{\{[<%].*?[%>]\}\}", re.DOTALL)
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
@@ -83,6 +91,43 @@ _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 _NON_PROSE_PREFIXES = ("#", "|", ">", "-", "*", "+", "!", "[")
 _ORDERED_ITEM = re.compile(r"^\d+[.)]\s")
 _FOOTNOTE_DEF = re.compile(r"^\[\^[^\]]+\]:")
+
+
+def strip_code_fences(text: str) -> str:
+    """Remove fenced code blocks, including fences indented under list items.
+
+    A fence closes on a line of the same character at least as long as the
+    opening marker. A fence indented under a list item also ends where a
+    non-blank line dedents past the fence, because the list item ends there.
+    A fence that never closes is left in place, so a malformed document keeps
+    the prose after it.
+    """
+    lines = text.splitlines(keepends=True)
+    kept: list[str] = []
+    i = 0
+    while i < len(lines):
+        opening = _FENCE_OPEN.match(lines[i])
+        end = _fence_end(lines, i, opening) if opening else None
+        if end is None:
+            kept.append(lines[i])
+            i += 1
+        else:
+            i = end
+    return "".join(kept)
+
+
+def _fence_end(lines: list[str], start: int, opening: re.Match[str]) -> int | None:
+    """Index of the first line after the fence opened at `start`, or None if it never closes."""
+    indent = len(opening.group(1).expandtabs(4))
+    marker = opening.group(2)
+    for j in range(start + 1, len(lines)):
+        line = lines[j].expandtabs(4)
+        closing = _FENCE_CLOSE.match(line)
+        if closing and closing.group(1)[0] == marker[0] and len(closing.group(1)) >= len(marker):
+            return j + 1
+        if indent and line.strip() and len(line) - len(line.lstrip()) < indent:
+            return j
+    return None
 
 
 def extract_body(markdown: str) -> str:
@@ -94,7 +139,7 @@ def extract_body(markdown: str) -> str:
     definitions, and link-reference lines.
     """
     text = _FRONTMATTER.sub("", markdown)
-    text = _CODE_FENCE.sub("", text)
+    text = strip_code_fences(text)
     text = _SHORTCODE.sub("", text)
     text = _HTML_COMMENT.sub("", text)
     lines: list[str] = []
@@ -188,10 +233,18 @@ def rhythm_stats(sentences: list[str]) -> dict:
         else:
             i += 1
 
+    stdev = statistics.stdev(lengths) if len(lengths) > 1 else 0.0
+    if len(lengths) >= SPREAD_MIN_SENTENCES and stdev < SPREAD_FLOOR_WORDS:
+        flags.append(
+            f"sentence lengths vary little across the document (sd {stdev:.1f} words over {len(lengths)} "
+            f"sentences; floor {SPREAD_FLOOR_WORDS}) — reread for an even, rapid cadence, and let "
+            "length follow the thought (drafting rule 5); do not join sentences only to raise the spread"
+        )
+
     return {
         "sentences": len(lengths),
         "mean_words": round(statistics.mean(lengths), 1),
-        "stdev_words": round(statistics.stdev(lengths), 1) if len(lengths) > 1 else 0.0,
+        "stdev_words": round(stdev, 1),
         "short_share": round(short_share, 3),
         "long_share": round(sum(1 for n in lengths if n > LONG_SENTENCE_WORDS) / len(lengths), 3),
         "flags": flags,
@@ -243,7 +296,11 @@ def coordination_stats(sentences: list[str]) -> dict:
             flagged.append({"and_count": joints, "sentence": _excerpt(sentence)})
     return {
         "flagged_sentences": flagged,
-        "flags": [f'{item["and_count"]}× "and" in one sentence — re-rank: "{item["sentence"]}"' for item in flagged],
+        "flags": [
+            f'{item["and_count"]}× "and" in one sentence — rank the facts and put the minor ones in clauses '
+            f'(splitting the sentence leaves them unranked): "{item["sentence"]}"'
+            for item in flagged
+        ],
     }
 
 

@@ -34,4 +34,3 @@ Register modules:
 - Reading STE as guidance for LLM-generated prose follows [AminBlg/SimpleEnglish](https://github.com/AminBlg/SimpleEnglish).
 
 The target passages in `references/exemplars.md` are quoted, with light mechanical normalization, from the skill author's blog, [AI/MLbling About](https://aimlbling-about.ninerealmlabs.com/) — specifically from the posts _Pushing Back Against Cognitive Surrender_, _Stop Sloppypasta_, _How I Use AI (Apr, 2026)_, _Predicting LLM Parameters Using Benchmarks_, _MAIM Is MADness_, and _Sycophancy, Planning, and the Pepsi Challenge_.
-The near-miss and tell counterparts in that file are synthetic.

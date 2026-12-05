@@ -1,49 +1,47 @@
 # Audit checklist
 
-Run this in the audit pass, after a draft exists, reading as an editor who did not write it.
-These checks operate at the word, sentence, and paragraph level; the structural work (spine, claims outline, fragment stacks, headings) belongs to the compose pass and its gate, and the tell catalog is `ai-tells.md`.
-The output of an audit is named changes, not a pass/fail feeling.
+Use this checklist when you audit a draft yourself (SKILL.md workflow step 4), reading as an editor who did not write it.
+Check the draft against each drafting rule in SKILL.md first, then against the items below, which cover words, sentences, paragraphs, and mechanics.
+The structure of the piece belongs to workflow steps 1 and 2, and the catalog of tells is `ai-tells.md`.
+Write down each change the audit calls for, so that you can act on it in step 5.
 
-## Diction (word choice)
+## Words
 
-- **Prefer plain words**: familiar words over ornate synonyms — "use," not "utilize."
-  The test is precision lost, not syllable count: the AI-vocabulary tell is a fancy word vaguer than the plain one; a rare word that is the most exact word for the meaning stays, especially in a human-authored draft where it was chosen on purpose.
-- **Be specific**: replace vague adjectives with facts, numbers, or examples.
-- **Use is/are/has when accurate**: avoid "serves as," "stands as," "represents," "boasts."
-- **Use concrete verbs**: dissolve nominalizations, so "implementation of improvements" becomes "we improved X."
-- **Unpack noun stacks and ad-hoc verbs**: three or more nouns in a row that the reader has not met as a phrase get their relations back ("dry-run write prevention" becomes "tests that a dry run writes nothing"), and a noun forced into a verb ("calendar it") becomes the conventional verb phrase.
-- **Cut empty intensifiers**: "very," "highly," "extremely," unless load-bearing.
-- **Reuse the exact term**: do not cycle synonyms for one thing; repetition beats elegant variation when it aids clarity.
-- **Choose neutral reporting verbs**: "said" is neutral, while "claimed," "admitted," "revealed," and "insisted" import doubt, fault, concealment, or stubbornness — use them only where that reading is the point.
-- **Cut decorative figuration**: a vivid word swapped for a plain one that carries the same meaning ("shape" for structure, "rung" for level) is ornament, not precision, and one instance is enough to fix — but a figure that genuinely clarifies stays, even in technical prose.
-  The test is whether the image does work the plain word cannot (see "Dead metaphor" in `ai-tells.md`).
+- Prefer the familiar word to the ornate one: "use", not "utilize".
+  The test is lost precision, not length: the AI-vocabulary tell is a fancy word vaguer than the plain one, and a rare word that is the most exact one for the meaning stays, especially in a draft a person wrote.
+- Replace a vague adjective with the fact, number, or example behind it.
+- Write "is", "are", or "has" where they are accurate, in place of "serves as", "stands as", "represents", or "boasts".
+- Turn a nominalization back into a verb with its actor: "implementation of improvements" becomes "we improved X".
+- Cut an intensifier ("very", "highly", "extremely") unless the sentence means something different without it.
+- Use "said" to report speech.
+  "Claimed", "admitted", "revealed", and "insisted" add doubt, fault, concealment, or stubbornness, so use them only when you mean that.
 
-## Syntax (sentences)
+## Sentences
 
-- **Prefer the active voice**: passive when the actor is unknown or irrelevant, or when it keeps the topic in subject position (see "Old before new" under Cohesion).
-- **Keep sentences lean**: cut filler, hedging, and throat-clearing.
-- **Keep the words a reader parses with**: lean does not mean compressed, so restore an optional "that" before a long or unexpected clause.
-- **Emphasize by position**: put the most important words at the end.
-- **Keep parallel structure**: align lists and paired clauses grammatically.
-- **Avoid dangling modifiers; keep subject and verb close**: no long interruptions between them.
-- **Vary sentence length**: mix lengths and let a short sentence land — except in instructions, where short and uniform is the genre's shape.
-- **Lead an instruction with its condition**: "if the build fails, run X," so the reader learns the gate before the imperative.
-- **Name the actor; do not let an abstraction or the text act**: rewrite "verification licenses the edit" or "the data demands a rethink" to name who does the work — the writer, the reader, you, the system.
-  The same holds for a thing given a person's verb as shorthand: "this asymmetry bites" becomes "this asymmetry causes failures."
-- **Rewrite a maxim as an instruction**: in explanatory or instructional prose, a line that could be an epigraph ("Refactor changes the shape of working code and nothing else") should state the directive it stands for; editorial writing may earn one.
+- Use the active voice unless the actor is unknown or does not matter, or unless the passive keeps the paragraph's topic in the subject position.
+- Cut filler and throat-clearing, and cut a hedge only when the evidence does not call for it; keep the qualifiers the evidence supports.
+- Keep parallel items grammatically parallel, in lists and in paired clauses.
+- Attach each modifier to the word it modifies, so that no modifier dangles.
+- Negate the verb, not the noun: "does not report anything", not "reports nothing".
+- Give each pronoun and each reference ("it", "the hook", "existing files") one possible referent; when a reader could take it two ways, name the one you mean.
+- Check each claim against its evidence, and narrow any claim that reaches past it (drafting rule 13).
+- End a sentence on the words that matter most.
+  Usually these are the new information; when a sentence must stress a fact the reader already has, end on that fact.
 
-## Cohesion (local flow)
+## Paragraphs
 
-- **Old before new**: open a sentence with known information; close it with what is new.
-- **One idea per paragraph**: open with a topic sentence.
-- **Connect by topic, not filler**: link sentences through shared subjects, not "it's worth noting."
+- Open a sentence with what the reader already knows and close it with what is new.
+- Give each paragraph one idea, stated in its opening sentence.
+- Link each sentence to the one before it through a shared subject or term.
+  A connector such as "it's worth noting" is filler that only looks like a link.
+- Before you cut a sentence from the middle of a paragraph, read the paragraph without it; if the next sentence now starts with no link to what came before, keep the sentence or fold it into a neighbor.
 
 ## Mechanics
 
-- **Comma before a coordinating conjunction** joining two independent clauses; no comma splices.
-- **Oxford comma** in a series of three or more.
-- **Possessive singular with 's,** including names ending in s.
-- **Straight quotes, sentence-case headings, no emoji.**
-- **Fragments only for deliberate emphasis.**
-- **Match the document's existing conventions**: spelling dialect, date format, and terminology follow the draft you were handed — do not Americanize a British document.
-  The scope is those three: the fixed rules above still apply, so a draft's dropped serial commas or curly quotes are corrections to make, not conventions to keep.
+- Put a comma before a coordinating conjunction that joins two independent clauses, and join independent clauses with a conjunction or a semicolon, never with a comma alone.
+- Use the serial comma in a series of three or more.
+- Form the singular possessive with 's, including names that end in s.
+- Use straight quotes and sentence-case headings, and no emoji.
+- Use a sentence fragment only for deliberate emphasis.
+- Follow the draft's own spelling dialect, date format, and terminology; do not Americanize a British document.
+  The other rules in this section still apply, so a draft's missing serial commas or curly quotes are corrections to make.
