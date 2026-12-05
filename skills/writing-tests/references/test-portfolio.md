@@ -228,6 +228,10 @@ When properties are not specifiable, example-based tests are the right tool.
 **The complementary pattern:** start with example-based tests to establish semantic correctness for concrete cases, then add property-based tests to audit the domain.
 Examples catch semantic errors; properties catch edge cases examples miss.
 
+**Agent-driven generators:** [Ephyra](https://github.com/datadog-labs/ephyra) has a coding agent write the generator, measure which code the generated inputs reach, and rewrite the generator to reach code that has not run.
+Its published case studies are SQL engines and a URL parser.
+The properties and the harness are a Rust crate, but the code under test can be in any language: the crate drives it through its API, its command line, or a connection.
+
 ## Mutation Testing
 
 Mutation testing audits assertion quality — the dimension that code coverage metrics cannot see.

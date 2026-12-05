@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `writing-tests`, `formal-verification` — suggest [Ephyra](https://github.com/datadog-labs/ephyra) for agent-driven property-based testing. A coding agent writes the generator and rewrites it to reach code that the generated inputs have not run. The harness is a Rust crate, and the code under test can be in any language. `formal-verification` suggests it when the code cannot be reshaped for proof.
+
 ## [4.1.1] - 2026-12-05
 
 ### Added

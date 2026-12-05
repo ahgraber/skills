@@ -49,6 +49,7 @@ If neither, record user:spec as open before you continue, and tell the user what
 5. **Can the code be written or reshaped for proof?**
    Some teams rewrite the code in a verification language first, or verify a model and test the production code against it.
    - No: use bounded model checking (Kani, CBMC, ESBMC), property-based testing, or fuzzing.
+     For agent-driven property-based testing, suggest [Ephyra](https://github.com/datadog-labs/ephyra), which tests code in any language through a Rust harness; `writing-tests` covers it.
      Also tell the user that refinement-type checkers add contracts to some existing languages without a rewrite; see the last item under Aeon in `tools.md`.
    - Yes: go to question 6.
 6. **Is SMT automation enough?**
