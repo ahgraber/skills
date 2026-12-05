@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-05
+
 ### Added
 
 - `antislop-writing` — for a draft of 500 words or more, the audit dispatches two subagents in parallel: a tells lens that checks the draft against the catalog of tells and reports overclaims first, and a reader lens that reads it as the intended reader and reports where that reader gets lost or cannot act. Both report without editing, and the main agent does the rewriting. A new optional `scripts/parse_audit.py` parses the draft with spaCy and flags long subject-verb gaps and reduced relative clauses at rates well above a signed human corpus. Its first run downloads about 220 MB; when the agent cannot run it, the agent's report opens with the skip and the command that fills the cache.
@@ -681,4 +683,5 @@ MINOR, fixes bump PATCH.
 [4.0.0]: https://github.com/ahgraber/skills/compare/skills-v3.6.0...skills-v4.0.0
 [4.0.1]: https://github.com/ahgraber/skills/compare/skills-v4.0.0...skills-v4.0.1
 [4.1.0]: https://github.com/ahgraber/skills/compare/skills-v4.0.1...skills-v4.1.0
-[unreleased]: https://github.com/ahgraber/skills/compare/skills-v4.1.0...HEAD
+[4.1.1]: https://github.com/ahgraber/skills/compare/skills-v4.1.0...skills-v4.1.1
+[unreleased]: https://github.com/ahgraber/skills/compare/skills-v4.1.1...HEAD
