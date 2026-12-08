@@ -1,0 +1,105 @@
+---
+# Runs Renovate as this repo's own GitHub App instead of the hosted Mend Renovate app.
+# Needs the repo variable `BOT_APP_CLIENT_ID` and the repo secret `BOT_APP_PRIVATE_KEY` for that app.
+name: "Renovate"
+
+on: # yamllint disable-line rule:truthy
+  push:
+    branches: ["main"]
+    paths:
+      - .github/renovate.json5
+      - .github/renovate/**.json5
+  schedule:
+    # Every 6 hours. The 06:00 UTC run falls inside the shared preset's "before 5am" New York window, which is
+    # when Renovate opens new PRs; the other runs merge, rebase, and handle Dependency Dashboard requests.
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      dryRun:
+        description: Dry Run
+        type: boolean
+        default: false
+        required: true
+      logLevel:
+        description: Log Level
+        type: choice
+        default: debug
+        options:
+          - debug
+          - info
+        required: true
+      version:
+        description: Renovate Version
+        default: latest
+        required: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  renovate:
+    name: Renovate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      packages: read # GHCR lookups for container datasources
+    steps:
+      # Fails every run, on purpose, until the app is set up, with a message that says what to set.
+      - name: Check Renovate app settings
+        env:
+          CLIENT_ID: "${{ vars.BOT_APP_CLIENT_ID }}"
+          HAS_PRIVATE_KEY: "${{ secrets.BOT_APP_PRIVATE_KEY != '' }}"
+        run: |
+          if [[ -z "${CLIENT_ID}" || "${HAS_PRIVATE_KEY}" != "true" ]]; then
+            echo "::error title=Renovate app not set up::Set the variable BOT_APP_CLIENT_ID and the secret BOT_APP_PRIVATE_KEY for the GitHub App that runs Renovate. See 'GitHub repo setup' at https://ninerealmlabs.github.io/repo-template/"
+            exit 1
+          fi
+
+      - name: Generate Token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: "${{ vars.BOT_APP_CLIENT_ID }}"
+          private-key: "${{ secrets.BOT_APP_PRIVATE_KEY }}"
+          # Renovate's platform requirements, minus the org-level scopes it only
+          # needs for autodiscovery beyond this repo
+          # (ref: https://docs.renovatebot.com/modules/platform/github/):
+          #   contents             - commit branches
+          #   issues               - dependency dashboard
+          #   workflows            - update files under .github/workflows
+          #   vulnerability-alerts - read Dependabot alerts to raise security PRs
+          #   statuses             - the `renovate/stability-days` check that
+          #                          `minimumReleaseAge` gates merges on
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-workflows: write
+          permission-vulnerability-alerts: read
+          permission-statuses: write
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Renovate clones the repo itself; no git credentials needed here
+          token: "${{ steps.app-token.outputs.token }}"
+          persist-credentials: false
+
+      - name: Renovate
+        uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
+        env:
+          LOG_LEVEL: "${{ inputs.logLevel || 'debug' }}"
+          RENOVATE_AUTODISCOVER: true
+          RENOVATE_AUTODISCOVER_FILTER: "${{ github.repository }}"
+          RENOVATE_DRY_RUN: "${{ inputs.dryRun }}"
+          RENOVATE_INTERNAL_CHECKS_FILTER: strict
+          RENOVATE_PLATFORM: github
+          RENOVATE_PLATFORM_COMMIT: enabled
+        with:
+          # Renovate finds .github/renovate.json5 through repository config discovery.
+          # Setting configurationFile here would load the same config twice.
+          token: "${{ steps.app-token.outputs.token }}"
+          renovate-version: "${{ inputs.version || 'latest' }}"

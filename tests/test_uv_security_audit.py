@@ -49,13 +49,12 @@ def _find_workspace_root(start: Path) -> Path | None:
 
 
 def _resolve_workspace_root() -> Path:
-    """Resolve the project to audit: the invoker's project first, then this file's.
+    """Resolve the project to audit: the working directory first, then this file's.
 
-    These scripts ship with the ``python`` skill and are invoked from the target
-    project's root, so the working directory is searched first. The fallback to
-    the script's own location supports copies vendored into a project's test tree.
-    When neither search finds a lockfile, the working directory is returned and
-    the caller's own skip/fallback logic takes over.
+    pytest is normally invoked from the project root, so the working directory is
+    searched first. The fallback to this file's own location covers runs started
+    from elsewhere. When neither search finds a lockfile, the working directory is
+    returned and the caller's own skip/fallback logic takes over.
     """
     return _find_workspace_root(Path.cwd()) or _find_workspace_root(Path(__file__).resolve().parent) or Path.cwd()
 

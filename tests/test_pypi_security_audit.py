@@ -43,15 +43,14 @@ def _find_workspace_root(start: Path) -> Path | None:
 
 
 def _resolve_workspace_root() -> Path:
-    """Resolve the project to audit: the invoker's project first, then this file's.
+    """Resolve the project to audit: the working directory first, then this file's.
 
-    These scripts ship with the ``python`` skill and are invoked from the target
-    project's root, so the working directory is searched first. The fallback to
-    the script's own location supports copies vendored into a project's test tree.
-    When neither search finds a lockfile, the working directory is returned and
-    the caller's own skip/fallback logic takes over. This resolution must stay in
-    step with ``test_uv_security_audit.py``, or the two scripts could audit
-    different roots.
+    pytest is normally invoked from the project root, so the working directory is
+    searched first. The fallback to this file's own location covers runs started
+    from elsewhere. When neither search finds a lockfile, the working directory is
+    returned and the caller's own skip/fallback logic takes over. This resolution
+    must stay in step with ``test_uv_security_audit.py``, or the two files could
+    audit different roots.
     """
     return _find_workspace_root(Path.cwd()) or _find_workspace_root(Path(__file__).resolve().parent) or Path.cwd()
 
@@ -66,7 +65,7 @@ def _uv_audit_available() -> bool:
     exits non-zero on builds predating the audit command, and its help text names
     ``--output-format`` only on builds whose audit can emit JSON. This check must
     stay in step with the one in ``test_uv_security_audit.py``, or a uv build that
-    is too old will be audited by neither script.
+    is too old will be audited by neither file.
     """
     if shutil.which("uv") is None:
         return False

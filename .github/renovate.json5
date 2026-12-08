@@ -1,0 +1,9 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    // Shared preset from ninerealmlabs/repo-template. Renovate reads it from that repo's default
+    // branch on every run, so changes to the preset reach this repo without a `copier update`.
+    "github>ninerealmlabs/repo-template//.github/renovate/default.json5",
+  ],
+  // Add settings for this repo below. Copier writes this file only when it is absent, so edits here are kept.
+}
