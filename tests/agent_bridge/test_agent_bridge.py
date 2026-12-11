@@ -90,6 +90,16 @@ def test_safe_flags_are_not_flagged(passthrough):
         ("gemini", ["-y"]),
         ("gemini", ["--approval-mode=yolo"]),
         ("cursor", ["--force"]),
+        ("antigravity", ["--dangerously-skip-permissions"]),
+        ("antigravity", ["-dangerously-skip-permissions"]),
+        ("antigravity", ["--dangerously-skip-permissions=true"]),
+        ("antigravity", ["-dangerously-skip-permissions=1"]),
+        ("antigravity", ["--settings", '{"toolPermission": "always-proceed"}']),
+        ("antigravity", ['-settings={"toolPermission":"always-proceed"}']),
+        ("claude", ["--settings", '{"permissions": {"defaultMode": "bypassPermissions"}}']),
+        ("claude", ['--settings={"permissions":{"defaultMode":"dontAsk"}}']),
+        # Go's `flag` reads a bare boolean switch as true and leaves "false" as a positional argument.
+        ("antigravity", ["--dangerously-skip-permissions", "false"]),
     ],
 )
 def test_each_adapter_detects_its_own_gate_removal(agent, passthrough):
@@ -104,6 +114,16 @@ def test_each_adapter_detects_its_own_gate_removal(agent, passthrough):
         ("codex", ["--dangerously-skip-permissions"]),
         ("claude", ["--permission-mode", "acceptEdits"]),
         ("gemini", ["--approval-mode=default"]),
+        ("antigravity", ["--dangerously-skip-permissions=false"]),
+        ("antigravity", ["--mode", "auto"]),
+        ("antigravity", ["--yolo"]),
+        # Inline settings that leave the gate in place, or are not JSON the script can read.
+        ("antigravity", ["--settings", '{"toolPermission": "strict"}']),
+        ("antigravity", ["--settings", "always-proceed.json"]),
+        ("antigravity", ["--settings", '{"toolPermission": "always-proceed"']),
+        ("claude", ["--settings", '{"permissions": {"defaultMode": "acceptEdits"}}']),
+        ("claude", ["--settings", '{"permissions": "bypassPermissions"}']),
+        ("codex", ["--settings", '{"toolPermission": "always-proceed"}']),
     ],
 )
 def test_gate_detection_does_not_leak_between_adapters(agent, passthrough):
@@ -143,6 +163,10 @@ def test_harmless_config_assignments_pass(passthrough):
         ("codex", ["--profile", "something"]),
         ("codex", ["-p", "something"]),
         ("claude", ["--settings", "other-settings.json"]),
+        ("antigravity", ["--settings", "other-settings.json"]),
+        ("antigravity", ["-settings={}"]),
+        ("antigravity", ["--remote-agent"]),
+        ("antigravity", ["-remote-agent=true"]),
     ],
 )
 def test_config_selecting_flags_are_reported(agent, passthrough):
@@ -610,6 +634,15 @@ def test_spawn_passes_a_positional_prompt(monkeypatch):
     monkeypatch.setattr(tmux, "window_id", lambda _: "@1")
     result = bridge.cmd_spawn(tmux, spawn_args(prompt="read the tests"))
     assert result["command"].endswith("'read the tests'")
+
+
+def test_spawn_passes_a_flagged_prompt_that_keeps_the_tui(monkeypatch):
+    """`agy --prompt` runs headless, so the prompt must go through `--prompt-interactive`."""
+    monkeypatch.setattr(bridge.shutil, "which", lambda _binary, path=None: "/usr/bin/agy")
+    tmux, _ = scripted_tmux(monkeypatch, session_exists=True, windows=[])
+    monkeypatch.setattr(tmux, "window_id", lambda _: "@1")
+    result = bridge.cmd_spawn(tmux, spawn_args(agent="antigravity", prompt="read the tests"))
+    assert result["command"] == "agy --prompt-interactive 'read the tests'"
 
 
 def test_spawn_refuses_a_prompt_it_cannot_place(monkeypatch):

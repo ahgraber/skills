@@ -56,6 +56,13 @@ class Adapter:
     """Flags taking `key=value` that override config, such as Codex's `-c`."""
     dangerous_config_keys: dict[str, frozenset[str]] = field(default_factory=dict)
     """Config keys, and the values for them, that remove the gate when set through `config_assignment_flags`."""
+    settings_json_flags: frozenset[str] = frozenset()
+    """Flags taking a settings file path or an inline JSON object, such as Claude Code's `--settings`."""
+    dangerous_settings: dict[str, frozenset[str]] = field(default_factory=dict)
+    """Dotted key paths, and the values for them, that remove the gate when set in inline JSON.
+
+    Only inline JSON is read. A settings file path is left to `opaque_config_flags`.
+    """
     opaque_config_flags: frozenset[str] = frozenset()
     """Flags that select config this script does not inspect, such as a named profile or settings file.
 
@@ -103,6 +110,8 @@ ADAPTERS: dict[str, Adapter] = {
         binary="claude",
         dangerous_flags=frozenset({"--dangerously-skip-permissions", "--allow-dangerously-skip-permissions"}),
         dangerous_values={"--permission-mode": frozenset({"bypassPermissions", "dontAsk"})},
+        settings_json_flags=frozenset({"--settings"}),
+        dangerous_settings={"permissions.defaultMode": frozenset({"bypassPermissions", "dontAsk"})},
         opaque_config_flags=frozenset({"--settings", "--setting-sources"}),
         prompt_flag=None,
         model_flag="--model",
@@ -122,6 +131,25 @@ ADAPTERS: dict[str, Adapter] = {
         dangerous_values={"--approval-mode": frozenset({"yolo"})},
         model_flag="--model",
         config_hint="~/.gemini/settings.json",
+    ),
+    "antigravity": Adapter(
+        name="antigravity",
+        binary="agy",
+        # `agy` parses flags with Go's `flag` package, which accepts one or two leading dashes and
+        # `=value` on a boolean switch.
+        dangerous_flags=frozenset({"--dangerously-skip-permissions", "-dangerously-skip-permissions"}),
+        dangerous_values={
+            flag: frozenset({"1", "t", "T", "true", "TRUE", "True"})
+            for flag in ("--dangerously-skip-permissions", "-dangerously-skip-permissions")
+        },
+        settings_json_flags=frozenset({"--settings", "-settings"}),
+        dangerous_settings={"toolPermission": frozenset({"always-proceed"})},
+        # A remote agent takes its permissions from the remote settings, not the local file.
+        opaque_config_flags=frozenset({"--settings", "-settings", "--remote-agent", "-remote-agent"}),
+        # `--prompt` is an alias for the headless `--print`.
+        prompt_flag="--prompt-interactive",
+        model_flag="--model",
+        config_hint="~/.gemini/antigravity-cli/settings.json",
     ),
     "cursor": Adapter(
         name="cursor",
@@ -403,11 +431,32 @@ def binary_on_server_path(tmux: Tmux, binary: str) -> bool:
     return shutil.which(binary, path=path) is not None
 
 
+def find_dangerous_settings(adapter: Adapter, value: str) -> list[str]:
+    """Return the gate-removing `key=value` pairs that an inline JSON settings object sets.
+
+    A value that is not a JSON object is a file path, or invalid JSON that the CLI rejects itself.
+    """
+    if not value.lstrip().startswith("{"):
+        return []
+    try:
+        settings = json.loads(value)
+    except json.JSONDecodeError:
+        return []
+    found = []
+    for path, values in adapter.dangerous_settings.items():
+        node = settings
+        for key in path.split("."):
+            node = node.get(key) if isinstance(node, dict) else None
+        if isinstance(node, str) and node in values:
+            found.append(f"{path}={node}")
+    return found
+
+
 def find_dangerous(adapter: Adapter, passthrough: list[str]) -> list[str]:
     """Return the passthrough arguments that would disable this CLI's approval gate.
 
-    Covers three shapes: a named switch, a flag whose value names a mode, and a config
-    assignment that reaches the same setting the switch would.
+    Covers four shapes: a named switch, a flag whose value names a mode, a config assignment that
+    reaches the same setting the switch would, and an inline JSON settings object that sets it.
     """
     found = []
     for i, arg in enumerate(passthrough):
@@ -429,6 +478,9 @@ def find_dangerous(adapter: Adapter, passthrough: list[str]) -> list[str]:
             key, _, value = assignment.partition("=")
             if value in adapter.dangerous_config_keys.get(key.strip(), frozenset()):
                 found.append(f"{flag} {assignment}")
+
+        if flag in adapter.settings_json_flags:
+            found += [f"{flag} {pair}" for pair in find_dangerous_settings(adapter, inline or following)]
     return found
 
 

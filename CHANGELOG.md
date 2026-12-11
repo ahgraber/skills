@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `agent-bridge` — an `antigravity` adapter drives the Google Antigravity CLI (`agy`). `spawn --agent antigravity --prompt "..."` opens the session with its first prompt and keeps the TUI running. The spawn refuses `--dangerously-skip-permissions` in each spelling `agy` accepts, such as `-dangerously-skip-permissions` and `--dangerously-skip-permissions=true`, and inline `--settings` JSON that sets `"toolPermission": "always-proceed"`. It marks the posture `OVERRIDDEN` for any other `--settings` value and for `--remote-agent`, whose remote permissions default to running every command without asking.
+
+### Changed
+
+- `agent-bridge` — `spawn --agent claude` refuses inline `--settings` JSON that sets `permissions.defaultMode` to `bypassPermissions` or `dontAsk`, as it already refused `--permission-mode` with those values. A settings file path still runs, with the posture marked `OVERRIDDEN`.
+
 ## [4.1.2] - 2026-12-05
 
 ### Changed

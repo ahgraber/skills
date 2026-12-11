@@ -9,7 +9,7 @@ description: |-
 Create and work with agents in another harness through separate windows of a tmux session named `agents`.
 Use `scripts/agent_bridge.py` to control the target agents while the user watches them.
 
-Supported adapters are `codex`, `claude`, `copilot`, `gemini`, `cursor` (the `cursor-agent` binary), and `pi`.
+Supported adapters are `codex`, `claude`, `copilot`, `gemini`, `antigravity` (the `agy` binary), `cursor` (the `cursor-agent` binary), and `pi`.
 Each spawn can select a different adapter with `--agent`.
 
 ## When to Use
@@ -78,7 +78,7 @@ scripts/agent_bridge.py spawn docs --agent claude --cd ~/src/api --prompt "Draft
 ```
 
 Prefer `--prompt` because `send` can lose text before the TUI composer exists.
-`--prompt` works for `codex` and `claude`.
+`--prompt` works for `codex`, `claude`, and `antigravity`.
 For another adapter, spawn without a prompt, run `scripts/agent_bridge.py wait <name>`, and then use `scripts/agent_bridge.py send <name> "<message>"`.
 Use `scripts/agent_bridge.py send <name> --file <path>` for a long brief.
 
