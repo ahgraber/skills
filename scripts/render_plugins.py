@@ -11,7 +11,8 @@ Writes `plugins/<plugin>/.claude-plugin/plugin.json`, a README, the shared icon,
 copy of each listed skill per plugin, plus the repo-root `.claude-plugin/marketplace.json`
 catalog. Claude Code, Codex, and Copilot CLI all install from these files.
 
-Each plugin also gets `.antigravity-plugin/plugin.json`, and `mcp_config.json` when it
+Each plugin also gets `.antigravity-plugin/plugin.json`, a second icon copy at
+`assets/icon.png` for its logo, and `mcp_config.json` when it
 has MCP servers, so `agy plugin install` loads it natively instead of converting the
 Claude Code manifest, which drops MCP servers.
 """
@@ -65,6 +66,13 @@ FIRST_SENTENCE = re.compile(r"(.+?[.!?])(?=\s+[^a-z]|$)")
 
 # Claude Code finds a plugin's icon at this path without a manifest field.
 ICON_PATH = Path(".claude-plugin") / "icon.png"
+
+# Antigravity's Marketplace bundle leaves out dot-folders, so its logo needs its own copy
+# outside `.claude-plugin/`.
+ANTIGRAVITY_LOGO_PATH = Path("assets") / "icon.png"
+
+# Antigravity shows at most this many starter prompts on a plugin's detail page.
+MAX_SUGGESTED_PROMPTS = 3
 
 GENERATED_README = """\
 # Generated plugins
@@ -257,16 +265,21 @@ def claude_plugin_manifest(meta: dict, spec: dict) -> dict:
     return out
 
 
-def antigravity_plugin_manifest(meta: dict, has_icon: bool) -> dict:
-    """Build `.antigravity-plugin/plugin.json` for one plugin.
-
-    The logo points at the Claude Code icon so the image is not stored twice.
-    Antigravity loads it for a local install; only its own Marketplace bundle,
-    which this repository does not publish to, skips dot-folders.
-    """
+def antigravity_plugin_manifest(meta: dict, spec: dict, has_icon: bool) -> dict:
+    """Build `.antigravity-plugin/plugin.json` for one plugin."""
     out = {"$schema": ANTIGRAVITY_SCHEMA, **_ordered(meta, MANIFEST_FIELDS)}
+    if spec.get("display_name"):
+        out["displayName"] = spec["display_name"]
     if has_icon:
-        out["logo"] = ICON_PATH.as_posix()
+        out["logo"] = ANTIGRAVITY_LOGO_PATH.as_posix()
+    prompts = list(spec.get("suggested_prompts") or [])
+    if len(prompts) > MAX_SUGGESTED_PROMPTS:
+        raise RenderError(
+            f"plugin {meta['name']!r} lists {len(prompts)} suggested_prompts; Antigravity shows at most "
+            f"{MAX_SUGGESTED_PROMPTS}"
+        )
+    if prompts:
+        out["suggestedPrompts"] = prompts
     return out
 
 
@@ -411,12 +424,14 @@ def render(manifest: dict, root: Path, out_plugins: Path, out_marketplace: Path)
             copy_skill(skills_root / skill, plugin_dir / "skills" / skill, tracked)
 
         _write_json(plugin_dir / ".claude-plugin" / "plugin.json", claude_plugin_manifest(meta, spec))
-        _write_json(plugin_dir / ANTIGRAVITY_MANIFEST, antigravity_plugin_manifest(meta, icon_file is not None))
+        _write_json(plugin_dir / ANTIGRAVITY_MANIFEST, antigravity_plugin_manifest(meta, spec, icon_file is not None))
         if spec.get("mcp"):
             _write_json(plugin_dir / "mcp_config.json", antigravity_mcp_config(spec["mcp"]))
         (plugin_dir / "README.md").write_text(plugin_readme(manifest, plugin, spec, skills_root), encoding="utf-8")
         if icon_file is not None:
             shutil.copyfile(icon_file, plugin_dir / ICON_PATH)
+            (plugin_dir / ANTIGRAVITY_LOGO_PATH).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(icon_file, plugin_dir / ANTIGRAVITY_LOGO_PATH)
         if license_file.is_file():
             shutil.copy2(license_file, plugin_dir / "LICENSE")
         entries.append(marketplace_entry(meta, plugin))

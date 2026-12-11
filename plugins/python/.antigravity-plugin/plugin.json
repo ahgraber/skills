@@ -16,5 +16,10 @@
     "notebooks",
     "asyncio"
   ],
-  "logo": ".claude-plugin/icon.png"
+  "displayName": "Python",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Audit this Python code against the house style",
+    "Build a demo notebook for this library"
+  ]
 }

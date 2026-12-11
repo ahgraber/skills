@@ -16,5 +16,10 @@
     "proofreading",
     "prose"
   ],
-  "logo": ".claude-plugin/icon.png"
+  "displayName": "Writing",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Remove the AI tells from this draft",
+    "Proofread this without changing my wording"
+  ]
 }

@@ -16,5 +16,10 @@
     "testing",
     "debugging"
   ],
-  "logo": ".claude-plugin/icon.png"
+  "displayName": "Code",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Review my changes before I commit",
+    "Help me debug this failing test"
+  ]
 }

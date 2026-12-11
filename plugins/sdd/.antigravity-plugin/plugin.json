@@ -17,5 +17,10 @@
     "requirements",
     "formal-verification"
   ],
-  "logo": ".claude-plugin/icon.png"
+  "displayName": "Spec-Driven Development",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Spec out a change for a new feature",
+    "Verify that the implementation matches the change's specs"
+  ]
 }

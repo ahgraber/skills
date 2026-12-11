@@ -9,7 +9,8 @@
 # Codex and Copilot CLI install from the same files.
 #
 # It also renders the Antigravity layout into each plugin directory:
-#   - plugins/<plugin>/.antigravity-plugin/plugin.json
+#   - plugins/<plugin>/.antigravity-plugin/plugin.json   with `display_name` and `suggested_prompts`
+#   - plugins/<plugin>/assets/icon.png           a copy of `icon` outside a dot-folder, for the logo
 #   - plugins/<plugin>/mcp_config.json           the `mcp` servers, without `claude:` overrides
 #
 # Everything under plugins/ and .claude-plugin/ is generated. Edit this file or a
@@ -55,6 +56,11 @@ plugins:
     description: "Skills the other plugins call on: subagent dispatch, assessing feedback, and commit messages."
     category: workflow
     keywords: [subagents, feedback, commits]
+    # The listing title, and up to three starter prompts shown on the plugin's page.
+    display_name: Core
+    suggested_prompts:
+      - Draft a commit message for my staged changes
+      - Assess this review feedback before I act on it
     skills:
       - commit-message
       - receiving-feedback
@@ -64,6 +70,10 @@ plugins:
     description: "Spec-driven development: explore, propose, apply, verify, sync, and archive changes against versioned specs, with formal verification where a design needs proof."
     category: workflow
     keywords: [sdd, specs, planning, requirements, formal-verification]
+    display_name: Spec-Driven Development
+    suggested_prompts:
+      - Spec out a change for a new feature
+      - Verify that the implementation matches the change's specs
     dependencies: [core]
     skills:
       - formal-verification
@@ -81,6 +91,10 @@ plugins:
     description: "Review, reshape, and ship code: review, simplify, refactor, debug, test, API design, shell, secure coding, changelogs, and Jujutsu."
     category: development
     keywords: [code-review, refactoring, testing, debugging]
+    display_name: Code
+    suggested_prompts:
+      - Review my changes before I commit
+      - Help me debug this failing test
     dependencies: [core]
     skills:
       - api-design
@@ -98,6 +112,10 @@ plugins:
     description: Python house-style audit, docstrings, notebook event loops, and demo notebooks.
     category: development
     keywords: [python, docstrings, notebooks, asyncio]
+    display_name: Python
+    suggested_prompts:
+      - Audit this Python code against the house style
+      - Build a demo notebook for this library
     dependencies: [core]
     skills:
       - interactive-notebook-demo
@@ -109,6 +127,10 @@ plugins:
     description: Scan repositories, pull requests, and supplied findings for vulnerabilities, then triage and fix what proves real.
     category: security
     keywords: [security, vulnerabilities, sast, triage]
+    display_name: Security
+    suggested_prompts:
+      - Run a security scan of this repository
+      - Triage this vulnerability report against the code
     dependencies: [core]
     skills:
       - security-deep-scan
@@ -120,6 +142,10 @@ plugins:
     description: "Think before building: brainstorming, elicitation interviews, visual explanation, lessons, and session handoffs."
     category: workflow
     keywords: [brainstorming, design, diagrams, learning, handoff]
+    display_name: Thinking
+    suggested_prompts:
+      - Help me think through this idea before I build it
+      - Teach me how this part of the codebase works
     dependencies: [core]
     skills:
       - brainstorming
@@ -132,6 +158,10 @@ plugins:
     description: "Draft and edit prose that reads as a professional wrote it: de-slop, proofread, editorial sparring, synthesis, and alt text."
     category: writing
     keywords: [writing, editing, proofreading, prose]
+    display_name: Writing
+    suggested_prompts:
+      - Remove the AI tells from this draft
+      - Proofread this without changing my wording
     dependencies: [core]
     skills:
       - alt-text
@@ -144,6 +174,10 @@ plugins:
     description: "Sourced research: multi-source reports and current library, API, and version facts from MCP tools."
     category: research
     keywords: [research, documentation, mcp]
+    display_name: Research
+    suggested_prompts:
+      - Write a sourced research report on this topic
+      - Check the current API for the library version I use
     dependencies: [core]
     skills:
       - deep-research
@@ -171,6 +205,10 @@ plugins:
     description: "Work across agent harnesses: drive an agent in another harness over tmux, and author or tune skills."
     category: workflow
     keywords: [agents, tmux, skill-authoring]
+    display_name: Harness
+    suggested_prompts:
+      - Run an agent from another harness in tmux on this task
+      - Improve how reliably this skill triggers
     dependencies: [core]
     skills:
       - agent-bridge

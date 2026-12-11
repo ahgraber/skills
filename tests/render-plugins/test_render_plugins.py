@@ -321,7 +321,8 @@ def test_antigravity_manifest_carries_the_shared_metadata(workspace: Path):
     }
 
 
-def test_antigravity_logo_points_at_the_claude_icon(workspace: Path):
+def test_antigravity_logo_is_outside_any_dot_folder(workspace: Path):
+    """Antigravity's Marketplace bundle leaves out dot-folders, so a logo there would be missing."""
     (workspace / "assets").mkdir()
     (workspace / "assets" / "icon.png").write_bytes(b"\x89PNG fake")
     path = _write_manifest(workspace, ALL)
@@ -331,8 +332,33 @@ def test_antigravity_logo_points_at_the_claude_icon(workspace: Path):
 
     plugin = workspace / "plugins" / "one"
     logo = _read(plugin / ".antigravity-plugin" / "plugin.json")["logo"]
-    assert logo == ".claude-plugin/icon.png"
+    assert not any(part.startswith(".") for part in Path(logo).parts)
     assert (plugin / logo).read_bytes() == b"\x89PNG fake"
+
+
+def test_antigravity_manifest_carries_display_name_and_prompts(workspace: Path):
+    prompts = ["Do the first thing", "Do the second thing"]
+    _write_manifest(
+        workspace,
+        {"one": {"display_name": "Plugin One", "suggested_prompts": prompts, "skills": ["alpha", "beta", "gamma"]}},
+    )
+    assert _render(workspace) == 0
+
+    plugin = workspace / "plugins" / "one"
+    manifest = _read(plugin / ".antigravity-plugin" / "plugin.json")
+    assert manifest["displayName"] == "Plugin One"
+    assert manifest["suggestedPrompts"] == prompts
+    claude = _read(plugin / ".claude-plugin" / "plugin.json")
+    assert "displayName" not in claude
+    assert "suggestedPrompts" not in claude
+
+
+def test_more_than_three_suggested_prompts_is_reported(workspace: Path, capsys):
+    _write_manifest(
+        workspace, {"one": {"suggested_prompts": ["a", "b", "c", "d"], "skills": ["alpha", "beta", "gamma"]}}
+    )
+    assert _render(workspace) != 0
+    assert "at most 3" in capsys.readouterr().err
 
 
 def test_antigravity_mcp_config_omits_claude_overrides_and_keeps_placeholders(workspace: Path):
@@ -437,6 +463,7 @@ def test_icon_is_copied_into_each_plugin(workspace: Path):
 
     for plugin in ("one", "two"):
         assert (workspace / "plugins" / plugin / ".claude-plugin" / "icon.png").read_bytes() == b"\x89PNG fake"
+        assert (workspace / "plugins" / plugin / "assets" / "icon.png").read_bytes() == b"\x89PNG fake"
 
 
 def test_missing_icon_is_reported(workspace: Path, capsys):
@@ -495,18 +522,18 @@ def test_repo_manifest_dependencies_resolve():
 @pytest.mark.skipif(shutil.which("agy") is None, reason="the Antigravity CLI (agy) is not installed")
 @pytest.mark.parametrize("plugin", sorted(rp.load_manifest(REPO / "plugins.yaml")["plugins"]))
 def test_repo_plugin_loads_natively_in_antigravity(plugin: str):
-    """`agy plugin validate` reads the plugin as Antigravity does and reports no errors."""
+    """`agy plugin validate --strict` reads the plugin as Antigravity does and reports no errors or warnings."""
     result = subprocess.run(  # noqa: S603
-        ["agy", "plugin", "validate", "--json", str(REPO / "plugins" / plugin)],
+        ["agy", "plugin", "validate", "--strict", "--json", str(REPO / "plugins" / plugin)],
         capture_output=True,
         text=True,
         check=False,
     )
     report = json.loads(result.stdout)
-    errors = [finding for finding in report.get("findings") or [] if finding["severity"] == "error"]
+    problems = [finding for finding in report.get("findings") or [] if finding["severity"] in ("error", "warning")]
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert not errors
+    assert not problems
     assert report["manifest"] == ".antigravity-plugin/plugin.json"
 
 

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `agent-bridge` — `spawn --agent claude` refuses inline `--settings` JSON that sets `permissions.defaultMode` to `bypassPermissions` or `dontAsk`, as it already refused `--permission-mode` with those values. A settings file path still runs, with the posture marked `OVERRIDDEN`.
+- Plugins — in Antigravity, each plugin shows a display name, such as "Spec-Driven Development" for `sdd`, and two starter prompts on its detail page. Its logo now sits outside a dot-folder, so all nine plugins pass `agy plugin validate --strict`, which Google's Marketplace requires. Claude Code, Codex, and Copilot are unchanged.
 
 ## [4.1.2] - 2026-12-05
 

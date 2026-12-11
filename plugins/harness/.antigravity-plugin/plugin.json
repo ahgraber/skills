@@ -15,5 +15,10 @@
     "tmux",
     "skill-authoring"
   ],
-  "logo": ".claude-plugin/icon.png"
+  "displayName": "Harness",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Run an agent from another harness in tmux on this task",
+    "Improve how reliably this skill triggers"
+  ]
 }

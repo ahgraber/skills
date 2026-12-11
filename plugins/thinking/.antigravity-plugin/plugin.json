@@ -17,5 +17,10 @@
     "learning",
     "handoff"
   ],
-  "logo": ".claude-plugin/icon.png"
+  "displayName": "Thinking",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Help me think through this idea before I build it",
+    "Teach me how this part of the codebase works"
+  ]
 }

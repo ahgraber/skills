@@ -15,5 +15,10 @@
     "documentation",
     "mcp"
   ],
-  "logo": ".claude-plugin/icon.png"
+  "displayName": "Research",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Write a sourced research report on this topic",
+    "Check the current API for the library version I use"
+  ]
 }

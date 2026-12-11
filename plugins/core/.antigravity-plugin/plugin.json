@@ -15,5 +15,10 @@
     "feedback",
     "commits"
   ],
-  "logo": ".claude-plugin/icon.png"
+  "displayName": "Core",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Draft a commit message for my staged changes",
+    "Assess this review feedback before I act on it"
+  ]
 }

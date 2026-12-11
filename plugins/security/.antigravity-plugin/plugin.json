@@ -16,5 +16,10 @@
     "sast",
     "triage"
   ],
-  "logo": ".claude-plugin/icon.png"
+  "displayName": "Security",
+  "logo": "assets/icon.png",
+  "suggestedPrompts": [
+    "Run a security scan of this repository",
+    "Triage this vulnerability report against the code"
+  ]
 }
