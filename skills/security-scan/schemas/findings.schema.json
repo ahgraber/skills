@@ -268,10 +268,134 @@
               }
             }
           },
+          "kind": {
+            "enum": ["finding", "chain", "primitive"]
+          },
+          "primitive": {
+            "type": "object",
+            "required": ["wouldNeed", "wouldGive"],
+            "properties": {
+              "wouldNeed": {
+                "type": "string",
+                "minLength": 1
+              },
+              "wouldGive": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "chain": {
+            "type": "object",
+            "required": ["links", "breakAt"],
+            "properties": {
+              "links": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": ["ruleId", "anchor"],
+                  "properties": {
+                    "ruleId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+                    },
+                    "anchor": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+                    },
+                    "instance": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+                    },
+                    "findingId": {
+                      "type": "string",
+                      "pattern": "^csf_[a-f0-9]{24}$"
+                    }
+                  }
+                }
+              },
+              "breakAt": {
+                "type": "object",
+                "required": ["ruleId", "anchor"],
+                "properties": {
+                  "ruleId": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+                  },
+                  "anchor": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+                  },
+                  "instance": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+                  },
+                  "findingId": {
+                    "type": "string",
+                    "pattern": "^csf_[a-f0-9]{24}$"
+                  }
+                }
+              }
+            }
+          },
+          "judgment": {
+            "type": "object",
+            "properties": {
+              "run": {
+                "enum": ["confirmed", "refuted", "not_runnable", "not_run"]
+              },
+              "challenge": {
+                "enum": ["upheld", "disputed", "refuted", "not_challenged"]
+              },
+              "strength": {
+                "enum": ["strong", "moderate", "weak"]
+              },
+              "argument": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ruling": {
+                "enum": ["upheld", "refuted"]
+              },
+              "rulingReason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
           "extensions": {
             "type": "object"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "primitive"
+                }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "required": ["primitive"]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "chain"
+                }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "required": ["chain"]
+            }
+          }
+        ]
       }
     }
   }

@@ -24,6 +24,18 @@ DISPOSITION_LABELS = {
     "not_applicable": "Not applicable",
     "needs_follow_up": "Needs follow-up",
 }
+RUN_LABELS = {
+    "confirmed": "confirmed",
+    "refuted": "refuted",
+    "not_runnable": "not runnable",
+    "not_run": "not run",
+}
+CHALLENGE_LABELS = {
+    "upheld": "upheld",
+    "disputed": "disputed",
+    "refuted": "refuted",
+    "not_challenged": "not needed",
+}
 
 
 class ReportProjectionError(ValueError):
@@ -246,7 +258,112 @@ def _surface_notes(surface: dict[str, Any]) -> str:
     return _cell(f"{notes} Evidence: {evidence}")
 
 
-def _finding_section(number: int, finding: dict[str, Any]) -> list[str]:
+def _kind(finding: dict[str, Any]) -> str:
+    return finding.get("kind", "finding")
+
+
+def _judgment_lines(finding: dict[str, Any]) -> list[str]:
+    judgment = finding.get("judgment")
+    if not isinstance(judgment, dict):
+        return []
+    parts = []
+    if judgment.get("run"):
+        parts.append(f"Run: {RUN_LABELS.get(judgment['run'], judgment['run'])}.")
+    if judgment.get("challenge"):
+        challenge = CHALLENGE_LABELS.get(judgment["challenge"], judgment["challenge"])
+        strength = f" ({judgment['strength']} evidence)" if judgment.get("strength") else ""
+        parts.append(f"Challenger: {challenge}{strength}.")
+    if judgment.get("ruling"):
+        parts.append(f"User ruling: {judgment['ruling']}.")
+    lines = ["", " ".join(parts)] if parts else []
+    if judgment.get("argument"):
+        label = "Dispute" if judgment.get("challenge") == "disputed" else "Challenger's argument"
+        lines.extend(["", f"{label}: {_text(judgment['argument'], 'not recorded')}"])
+    if judgment.get("rulingReason"):
+        lines.extend(["", f"Ruling: {_text(judgment['rulingReason'], 'not recorded')}"])
+    return lines
+
+
+def _chain_lines(finding: dict[str, Any], anchors: dict[str, str], by_id: dict[str, dict[str, Any]]) -> list[str]:
+    chain = finding.get("chain")
+    if _kind(finding) != "chain" or not isinstance(chain, dict):
+        return []
+    lines = ["", "#### Chain", "", "Each link supplies the input or precondition required by the next:", ""]
+    for step, link in enumerate(chain.get("links") or [], 1):
+        target = by_id.get(link.get("findingId"), {})
+        title = _link_label(target.get("title"), "Unknown link")
+        anchor = anchors.get(link.get("findingId", ""))
+        label = f"[{title}](#{anchor})" if anchor else title
+        lines.append(f"{step}. {label} ({_locations(target) if target else 'location not recorded'})")
+    break_target = by_id.get((chain.get("breakAt") or {}).get("findingId"), {})
+    lines.extend(
+        [
+            "",
+            f"Simplest fix to break this chain: remediate {_text(break_target.get('title'), 'the named link')}.",
+        ]
+    )
+    return lines
+
+
+def _primitive_section(number: int, primitive: dict[str, Any], used_by: list[tuple[str, str]]) -> list[str]:
+    details = primitive.get("primitive") if isinstance(primitive.get("primitive"), dict) else {}
+    cwes = ", ".join(primitive["taxonomy"]["cwe"]) or "none"
+    chains = ", ".join(f"[{_link_label(title, 'Untitled chain')}](#{anchor})" for title, anchor in used_by)
+    return [
+        f'<a id="primitive-{number}"></a>',
+        "",
+        f"### Primitive P{number}: {_text(primitive['title'], 'Untitled primitive')}",
+        "",
+        "| Field | Value |",
+        "| --- | --- |",
+        f"| Severity alone | {_cell(primitive['severity']['level'])} |",
+        f"| Confidence | {_cell(primitive['confidence']['level'])} |",
+        f"| Category | {_cell(primitive['taxonomy']['category'])} |",
+        f"| CWE | {_cell(cwes)} |",
+        f"| Affected lines | {_cell(_locations(primitive))} |",
+        "",
+        _text(primitive["summary"], "No canonical summary was recorded."),
+        "",
+        f"- **Needs:** {_text(details.get('wouldNeed'), 'not recorded')}",
+        f"- **Gives:** {_text(details.get('wouldGive'), 'not recorded')}",
+        f"- **Used by:** {chains or 'no chain in this scan'}",
+        f"- **Remediation:** {_text(primitive['remediation'], 'not recorded')}",
+    ]
+
+
+def _primitives_block(
+    primitives: list[dict[str, Any]], all_findings: list[dict[str, Any]], anchors: dict[str, str]
+) -> list[str]:
+    """Render the Primitives section: weaknesses that an attacker cannot use alone."""
+    if not primitives:
+        return []
+    used_by: dict[str, list[tuple[str, str]]] = {}
+    for finding in all_findings:
+        chain = finding.get("chain")
+        if _kind(finding) != "chain" or not isinstance(chain, dict):
+            continue
+        for link in chain.get("links") or []:
+            anchor = anchors.get(finding.get("findingId", ""))
+            if anchor:
+                used_by.setdefault(link.get("findingId", ""), []).append((finding["title"], anchor))
+    lines = [
+        "",
+        "## Primitives",
+        "",
+        "A primitive is a real weakness that an attacker cannot exploit alone because it requires another defect or an unmet precondition.",
+        "Any chain finding that uses a primitive is rated by the chain's combined outcome.",
+    ]
+    for number, primitive in enumerate(primitives, 1):
+        lines.extend(["", *_primitive_section(number, primitive, used_by.get(primitive.get("findingId", ""), []))])
+    return lines
+
+
+def _finding_section(
+    number: int,
+    finding: dict[str, Any],
+    anchors: dict[str, str] | None = None,
+    by_id: dict[str, dict[str, Any]] | None = None,
+) -> list[str]:
     validation = finding.get("validation") if isinstance(finding.get("validation"), dict) else {}
     raw_root_cause = finding.get("rootCause")
     root_cause = raw_root_cause if isinstance(raw_root_cause, dict) else {}
@@ -305,6 +422,7 @@ def _finding_section(number: int, finding: dict[str, Any]) -> list[str]:
         "",
         _text(finding["summary"], "No canonical finding summary was recorded."),
     ]
+    lines.extend(_chain_lines(finding, anchors or {}, by_id or {}))
     if root_cause_summary or root_cause_code_evidence:
         lines.extend(["", "#### Root Cause", ""])
         if root_cause_summary:
@@ -313,6 +431,7 @@ def _finding_section(number: int, finding: dict[str, Any]) -> list[str]:
     lines.extend(["", "#### Validation", "", validation_summary])
     if validation.get("method"):
         lines.extend(["", f"Validation method: {_text(validation['method'], 'not recorded')}"])
+    lines.extend(_judgment_lines(finding))
     lines.extend(_code_evidence_lines(validation_code_evidence))
     if validation_evidence:
         lines.extend(["", "Evidence:", *_bullets(validation_evidence, "No evidence recorded.")])
@@ -378,9 +497,18 @@ def build_report_markdown(  # noqa: C901
         (
             finding
             for finding in findings_document["findings"]
-            if finding["severity"]["level"] in REPORTABLE_SEVERITIES
+            if finding["severity"]["level"] in REPORTABLE_SEVERITIES and _kind(finding) != "primitive"
         ),
         key=_finding_sort_key,
+    )
+    primitives = sorted(
+        (finding for finding in findings_document["findings"] if _kind(finding) == "primitive"),
+        key=_finding_sort_key,
+    )
+    by_id = {finding.get("findingId", ""): finding for finding in findings_document["findings"]}
+    anchors = {finding.get("findingId", ""): f"finding-{number}" for number, finding in enumerate(findings, 1)}
+    anchors.update(
+        {primitive.get("findingId", ""): f"primitive-{number}" for number, primitive in enumerate(primitives, 1)}
     )
     include_paths = _strings(coverage.get("includePaths", scope.get("includePaths", [])))
     exclude_paths = _strings(coverage.get("excludePaths", scope.get("excludePaths", [])))
@@ -427,6 +555,7 @@ def build_report_markdown(  # noqa: C901
             f"| Reportable findings | {len(findings)} |",
             f"| Severity mix | {_severity_mix(findings)} |",
             f"| Confidence mix | {_confidence_mix(findings)} |",
+            f"| Primitives | {len(primitives)} |",
             f"| Coverage | {coverage['completeness']} |",
             f"| Validation mode | {_cell(scope.get('validationMode', 'not recorded'))} |",
             "",
@@ -474,7 +603,7 @@ def build_report_markdown(  # noqa: C901
             ]
         )
         for number, finding in enumerate(findings, 1):
-            lines.extend(["", *_finding_section(number, finding)])
+            lines.extend(["", *_finding_section(number, finding, anchors, by_id)])
     else:
         lines.extend(
             [
@@ -483,6 +612,7 @@ def build_report_markdown(  # noqa: C901
                 "No reportable findings survived the canonical discovery, validation, and reportability gates.",
             ]
         )
+    lines.extend(_primitives_block(primitives, findings_document["findings"], anchors))
     surfaces = coverage.get("surfaces", [])
     if surfaces:
         lines.extend(

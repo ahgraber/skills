@@ -74,9 +74,10 @@ Surface review progress as you go, using goal or task-tracking tools if your hos
 13. Aggregate file-review-subagent outputs into `raw_candidates.jsonl` and append one candidate-ledger row per raw candidate finding.
 14. Do not continue until each raw candidate finding's candidate-ledger path from `scan-artifacts.md` shows validation and attack-path coverage, or an explicit deferred reason for any missing proof.
 15. Split broad families and repeated same-family operations into child instances using `repo-wide-instance-expansion.md` before cross-file dedupe whenever the child instances are already visible in subagent output.
-16. Run cross-file dedupe into `dedupe_report.md` and `deduped_candidates.jsonl` without dropping independently reachable sibling instances, and preserve the raw candidate ids absorbed into each deduped candidate.
-17. Use post-dedupe validation and attack-path work for exhaustive-scan reconciliation, unresolved proof gaps, and final closure, not as the first review pass for raw findings.
-    When multiple deduped candidates or coverage-ledger rows remain open and subagents are available under the resolved scan authorization, divide validation and attack-path work across candidate/row-scoped subagents using `scan-artifacts-and-ledger.md`.
+16. Consolidate (`phase-judging.md`, Consolidate) into `consolidation.json`, `dedupe_report.md`, and `deduped_candidates.jsonl` without dropping independently reachable sibling instances, and preserve the raw candidate ids absorbed into each deduped candidate.
+17. Judge the deduped candidates under `phase-judging.md` (validation runs, challenger review for unsettled candidates, and user rulings), then run attack-path analysis and chaining for exhaustive-scan reconciliation, unresolved proof gaps, and final closure.
+    Treat each file-review subagent's candidate-local evidence as input to judging rather than a final verdict.
+    When multiple deduped candidates or coverage-ledger rows remain open and subagents are available under the resolved scan authorization, divide runner and attack-path work across candidate/row-scoped subagents using `scan-artifacts-and-ledger.md`.
 18. Treat data exposure, hardcoded secrets, weak session/cookie/security config, CSRF, rate limits, and plaintext storage as secondary.
     Include them only after the high-impact ledger and file list are exhausted or when they directly enable code execution, injection, privilege escalation, meaningful auth bypass, or sensitive cross-boundary impact.
 19. Preserve each validated or suppressed instance through validation, attack-path analysis, and final reporting using `repo-wide-validation-closure.md`.

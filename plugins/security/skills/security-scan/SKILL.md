@@ -1,7 +1,7 @@
 ---
 name: security-scan
 description: |-
-  Use when the user asks for a security scan or review of a repository, a scoped path (package, folder, or submodule), or a Git-backed change set (pull request, commit, branch diff, or working-tree patch). Point it at the target; it runs the full threat-model, discovery, validation, and attack-path pipeline and writes a report. Do not use to triage externally supplied findings or to fix a single finding.
+  Use when the user asks for a security scan or review of a repository, a scoped path (package, folder, or submodule), or a Git-backed change set (pull request, commit, branch diff, or working-tree patch). Point it at the target; it runs the full threat-model, discovery, judging, attack-path, and chaining pipeline and writes a report. Do not use to triage externally supplied findings or to fix a single finding.
 metadata:
   short-description: Security scan (repository, scoped path, or diff)
 ---
@@ -51,9 +51,15 @@ Each phase is a reference in this skill:
 
 1. `references/phase-threat-model.md`
 2. `references/phase-finding-discovery.md`
-3. `references/phase-validation.md`
+3. `references/phase-judging.md`, with `references/phase-validation.md` as its runner
 4. `references/phase-attack-path-analysis.md`
-5. Generate final output
+5. `references/phase-chaining.md`
+6. Generate final output
+
+Keep discovery separate from judgment.
+A consolidator groups candidates, validation runs each candidate that has an input, a challenger argues against any candidate that a run does not settle, and the user rules on disputed critical and high candidates.
+Attack-path analysis rates each surviving candidate and keeps real weaknesses that require another step as primitives.
+Chaining then joins primitives and reportable findings into chains.
 
 For each phase: read that phase reference, load only the inputs it requires, complete its workflow and checklist, then read the next.
 Do not read ahead into later phases until the current one has completed.
@@ -76,7 +82,8 @@ If a compatible active goal already exists, continue under it instead of creatin
 Do not mark the goal complete until:
 
 - every in-scope file or worklist row has a completion receipt, or an explicit `deferred`, `not_applicable`, or `suppressed` closure with exact reason (repo/scoped closure: `references/repository-wide-scan.md`; diff closure: `references/scan-scope-diff.md`)
-- every candidate that reached discovery has the required discovery, validation, and attack-path ledger receipts, or an explicit deferred reason for the missing proof
+- every candidate that reached discovery has the required discovery, validation, judging, and attack-path ledger receipts, or an explicit deferred reason for the missing proof
+- every disputed critical or high candidate has the user's ruling, and chaining has run or recorded why it was skipped
 - the final markdown report has been written to the resolved scan path
 
 ## Execution Plan
@@ -100,21 +107,23 @@ Follow it in order; do not skip ahead to a later phase until the current phase h
   Generate `rank_input.jsonl` from the changed files and deep-review every row.
   If discovery finds no technically plausible candidates, finalize a no-findings report and stop.
 
-5. Follow `references/phase-validation.md` for each candidate from discovery and each open, reportable, or deferred seeded/root-control ledger row that still needs closure.
+5. Follow `references/phase-judging.md` for each candidate from discovery and each open, reportable, or deferred seeded/root-control ledger row that still needs closure: consolidate, run (`references/phase-validation.md`), challenge, and collect user rulings.
 
-- Pass the resolved scope, discovery notes, and candidate inventory to validation.
-  Validation preserves or suppresses provided instances; it does not independently broaden or narrow the requested scope.
-- Each candidate finding's candidate-ledger path from `references/scan-artifacts.md` is part of the validation input.
-  Every candidate must have a discovery receipt before validation and a validation receipt before final reporting.
-- When multiple candidates or ledger rows need validation and subagents are available, divide validation across subagents by candidate or row; each owns its candidate/row, evidence, artifact paths, and candidate-ledger path, and writes the validation report update and receipt.
+- Pass the resolved scope, discovery notes, and candidate inventory to judging.
+  Judging preserves or rejects provided instances; it does not independently broaden or narrow the requested scope.
+- Each candidate finding's candidate-ledger path from `references/scan-artifacts.md` is part of the judging input.
+  Every candidate must have a discovery receipt before judging, and validation and judging receipts before final reporting.
+- When multiple candidates need runs and subagents are available, give each runner subagent at most three candidates; each owns its candidates' evidence, artifact paths, and candidate-ledger paths, and writes their validation reports and receipts.
 
-6. Follow `references/phase-attack-path-analysis.md` for findings and validation closure rows that still need reportability, attack-path, and severity analysis.
+6. Follow `references/phase-attack-path-analysis.md` for judged candidates and validation closure rows that still need reportability, attack-path, and severity analysis.
 
 - Each candidate finding's candidate-ledger path is part of the attack-path input.
-  Every candidate that reaches this phase needs an attack-path receipt before final reporting, even when the final decision is `ignore`, suppressed, or deferred.
-- When multiple validated candidates or closure rows need attack-path analysis and subagents are available, divide the work by candidate or row.
+  Every candidate that reaches this phase needs an attack-path receipt before final reporting, even when the final decision is `primitive`, `ignore`, suppressed, or deferred.
+- When multiple judged candidates or closure rows need attack-path analysis and subagents are available, divide the work by candidate or row.
 
-7. Author the complete canonical JSON contract last using `references/final-report.md`; do not hand-author reports.
+7. Follow `references/phase-chaining.md`: join primitives and reportable findings into chains, judge each chain, and rate each chain by its combined outcome.
+
+8. Author the complete canonical JSON contract last using `references/final-report.md`; do not hand-author reports.
    Then run `python <plugin_dir>/scripts/finalize_scan_contract.py --scan-dir <scan_dir> --source-root <repo_root>` to project the validated JSON into the final markdown report.
 
 - Populate the optional structured details in `references/finding-detail-fields.md` from the same validated evidence used in the generated report.
@@ -145,9 +154,18 @@ Across both modes:
   Do not complete it until the resolved in-scope files/worklist rows, candidate ledgers, and final report meet the `Goal Setup` closure criteria.
 
 - For every scan scope, candidate-finding coverage is required.
-  Do not finalize a candidate finding until its candidate-ledger path from `references/scan-artifacts.md` shows discovery, validation, and attack-path receipts for that exact candidate, or an explicit deferred reason for the missing proof.
+  Do not finalize a candidate finding until its candidate-ledger path from `references/scan-artifacts.md` shows discovery, validation, judging, and attack-path receipts for that exact candidate, or an explicit deferred reason for the missing proof.
 
-- Subagent dispatch must have explicit ownership: ranking subagents own one generated `rank_shards/*.input.jsonl` shard of at most five rows and write only its matching worker-local `.output.jsonl`; file-review subagents own one assessed file or tiny shard and return full-file receipts plus pre-dedupe finding objects with candidate-local validation evidence and attack-path facts; validation subagents own one candidate or ledger row; attack-path subagents own one validated candidate or closure row; the parent agent owns bounded worker orchestration, ledger reconciliation, aggregation, cross-file dedupe, and final closure.
+- Subagent dispatch must have explicit ownership:
+
+  - ranking subagents own one generated `rank_shards/*.input.jsonl` shard of at most five rows and write only its matching worker-local `.output.jsonl`;
+  - file-review subagents own one assessed file or tiny shard and return full-file receipts plus candidate claims with candidate-local evidence and attack-path facts;
+  - one consolidator groups the candidate inventory;
+  - runner (validation) subagents own at most three candidates;
+  - challenger subagents own at most twelve candidates that a run did not settle and never one they discovered;
+  - attack-path subagents own one judged candidate or closure row;
+  - one chain builder evaluates the primitives and reportable findings for chains;
+  - the parent agent owns bounded worker orchestration, ledger reconciliation, aggregation, collecting user rulings, and final closure.
 
 - These subagent-dispatch rules are purpose-built for security scanning and take precedence over any general subagent skill (e.g. `subagent-patterns`) during a scan.
 

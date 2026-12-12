@@ -23,7 +23,8 @@ If a compatible active goal already exists in this worker thread, continue under
 Use the provided resolved scan target exactly as given.
 First generate your own threat model for that resolved target using the ordinary rules in `<plugin_dir>/references/phase-threat-model.md`, but write it only to your worker-specific threat-model output path. Do not read, reuse, overwrite, or infer a shared coordinator threat model.
 Then follow `<plugin_dir>/references/phase-finding-discovery.md` using your own worker-specific target threat model as the threat-model source of truth.
-Do not reinterpret the target, run the top-level validation phase in `<plugin_dir>/references/phase-validation.md`, run the top-level attack-path-analysis phase in `<plugin_dir>/references/phase-attack-path-analysis.md`, author canonical final artifacts, or edit repository files.
+Do not reinterpret the target, run the top-level judging, validation, hunting, attack-path-analysis, or chaining phases, author canonical final artifacts, or edit repository files.
+Write each candidate with the claim fields in `<plugin_dir>/references/phase-finding-discovery.md` (Output Contract), so the judging phase can run and challenge it.
 
 Your task is to enumerate technically plausible, distinct security finding candidates as comprehensively as possible for this scope.
 

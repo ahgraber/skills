@@ -35,11 +35,12 @@ Use this reference whenever the scan needs auditable candidate coverage or a sco
   Do not route a JSONL worklist through a host batch-import tool.
 - File-review-subagent ownership: one file-review subagent owns one `deep_review_input.jsonl` row or one very small tightly coupled shard, max 5 files, and returns full-file receipts plus pre-dedupe finding objects for that assignment.
 - File-review subagents are read-only with respect to the target code under review, but they are allowed and expected to write scan artifacts under the resolved numbered artifact directories, including `<discovery_dir>/work_ledger.jsonl`, raw candidate snippets in `<discovery_dir>/raw_candidates.jsonl`, and per-candidate ledger receipts under `<findings_dir>/<candidate_id>/` when those artifact paths are provided in the prompt.
-- Validation-subagent ownership: one validation subagent owns one candidate finding, one deduped candidate, or one repository coverage-ledger row that needs validation closure.
-  It writes or returns validation artifacts, the visible validation report update, and the validation candidate-ledger receipt for that assignment.
+- Validation-subagent (runner) ownership: one validation subagent owns at most three candidate findings, deduped candidates, or repository coverage-ledger rows that need validation closure.
+  It writes or returns validation artifacts, the visible validation report update, and the validation candidate-ledger receipt for each assignment.
+- Challenger-subagent ownership: one challenger owns at most twelve candidates that a run did not settle, none of which it discovered, and writes one challenge batch file (`phase-judging.md`).
 - Attack-path-subagent ownership: one attack-path subagent owns one validated candidate finding or one reportable/deferred validation closure row.
   It writes or returns attack-path facts, severity/policy analysis, the visible attack-path report update, and the attack-path candidate-ledger receipt for that assignment.
-- Parent-agent ownership: the parent agent owns `deep_review_input.jsonl` generation, bounded subagent dispatch, work-ledger and candidate-ledger reconciliation, aggregation of subagent outputs, cross-file dedupe when needed, and final scan closure.
+- Parent-agent ownership: the parent agent owns `deep_review_input.jsonl` generation, bounded subagent dispatch, work-ledger and candidate-ledger reconciliation, aggregation of subagent outputs, dispatching the consolidator, collecting user rulings, and final scan closure.
 - Subagent prompts must carry the exact current scan instructions they are expected to follow.
   Do not rely on the subagent implicitly inheriting this skill, another phase reference, previous parent context, or a summarized reference name.
 
@@ -61,7 +62,8 @@ The parent agent must reject or re-prompt any file-review subagent result that l
 After discovery and dedupe, divide validation and attack-path work across subagents when multiple candidates or coverage-ledger rows need closure and subagents are available under the resolved scan authorization.
 
 For validation subagents, include the candidate or ledger row, discovery evidence, relevant raw/deduped candidate ids, affected files, threat-model context, validation artifact/report paths, and the candidate-ledger path that needs the validation receipt.
-The validation subagent should preserve or suppress the assigned instance only; it does not own final report assembly or unrelated candidates.
+The validation subagent is a runner (`phase-validation.md`, Runner Rules) that records run verdicts for its assigned instances only; it does not own final report assembly or unrelated candidates.
+Challenger subagents follow `phase-judging.md`, and the parent agent never assigns a challenger any candidate that the same subagent discovered.
 
 For attack-path subagents, include the validated candidate or validation closure row, validation report path or summary, affected root-control and sink lines, threat-model context, attack-path report path, and the candidate-ledger path that needs the attack-path receipt.
 The attack-path subagent should produce reachability, counterevidence, severity/policy analysis, and final reportability facts for the assigned instance only.

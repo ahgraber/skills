@@ -5,6 +5,22 @@
 Take candidate findings from discovery and produce the strongest evidence-backed validation assessment you can.
 Prefer targeted, non-interactive reproduction or falsification when it is feasible and proportionate, but use focused code tracing when dynamic execution is blocked by missing services, unavailable infrastructure, or excessive setup relative to the candidate and scan scope.
 
+Validation is the runner for the judging phase (`phase-judging.md`): it executes each candidate that has an input and records a run verdict of `confirmed`, `refuted`, or `not_runnable`.
+A challenger then evaluates every candidate that a run did not settle, so a static trace here is evidence for the challenger rather than a final verdict.
+
+## Runner Rules
+
+- Base run verdicts strictly on printed execution output.
+  Save each run's exact command and printed output in the candidate's validation report; never report a predicted or expected outcome as an observed result.
+- Verify that execution reached the claimed site using a print statement, trace, or assertion on an intermediate value.
+  A run that never reached the site is `not_runnable`, never `refuted`.
+- Check the claim's `expected` behavior inside the run itself and print whether the check passed.
+  Treat a subclass of an expected error type as satisfying that expected error.
+- Assign at most three candidates to one runner subagent, since larger batches often return before finishing every candidate.
+- Never delete files.
+  Write probes and builds under the candidate's validation artifacts path or in a disposable copy (see Hard Rules below).
+- Run attacker-shaped probes only against the local target or a disposable copy, never against a live service or another host.
+
 ## Artifact Resolution
 
 The path references in this reference are the default locations for this phase.
@@ -32,7 +48,7 @@ Use the shared scan artifact path conventions in `scan-artifacts.md`.
 08. Return a clear validation assessment per finding grounded in the evidence, proof gaps, and remaining uncertainty.
 09. Save that finding's visible validation report to its per-finding validation report path from `scan-artifacts.md`.
 10. Append one validation receipt per candidate id to that finding's candidate ledger path from `scan-artifacts.md`.
-    The receipt must record the validation method, evidence or exact proof gap, disposition, and validation artifact/report reference for that candidate finding.
+    The receipt must record the validation method, the run verdict (`confirmed`, `refuted`, `not_runnable`, or `not_run` when the candidate has no input), evidence or exact proof gap, disposition, and validation artifact/report reference for that candidate finding.
 
 ## Usage Guidance
 

@@ -28,7 +28,10 @@ Use the shared scan artifact path conventions in `scan-artifacts.md`.
 4. Before finalizing scope or reportability-driving facts, identify the strongest repository counterevidence against the key scoping fields and explain why it is or is not dispositive.
 5. Calibrate impact and likelihood from the repository evidence.
 6. Apply a separate final policy-adjustment pass mechanically using those facts and the calibrated severity.
+   The final policy decision is a reportable severity, `primitive`, or `ignore` (`severity-policy.md`).
 7. Drop any candidate whose final policy decision is `ignore`.
+   Keep each `primitive`, recording `would_need` and `would_give` for chaining (`phase-chaining.md`).
+   Carry each candidate's judging verdicts (`phase-judging.md`) into its report, capping confidence at `medium` for any disputed candidate without a user ruling.
 8. Save that finding's visible attack-path report to its per-finding attack-path analysis report path from `scan-artifacts.md`.
 9. Append one attack-path receipt per candidate id to that finding's candidate ledger path from `scan-artifacts.md`.
    The receipt must record the candidate id, attack-path reportability decision, attack-path facts or exact proof gap, and attack-path artifact/report reference for that candidate finding.
@@ -91,7 +94,7 @@ Render attack-path facts using `references/attack-path-facts.md`.
 ## Hard Rules
 
 - Prefer repository evidence first, but use network connectivity when it materially helps confirm deployment context, reachable surfaces, or other reportability-relevant facts.
-- Do not invent attack chains that the code does not support.
+- Rate each candidate on its standalone attack path here; leave combining weaknesses to chaining (`phase-chaining.md`), where every link must cite a `file:line` read directly.
 - Do not leave candidate coverage implicit.
   Every candidate finding that reaches attack-path analysis must leave an attack-path receipt in its candidate-ledger path from `scan-artifacts.md`, even when the final policy decision is `ignore` or the path remains deferred.
 - Do not drop exact affected locations while converting validated findings into attack paths.
@@ -173,14 +176,14 @@ Examples that usually should not remain `high`/`critical` without very strong pr
 - Internal-only defects without realistic attacker reachability
 - The report shows a bug class in isolation, but not a realistic exploit path.
 - The issue requires the attacker to already have privileged, admin, root, console, shell, or code-execution access.
-- "Could maybe matter if chained with many assumptions" arguments
+- "Could maybe matter if chained with many assumptions" arguments; if the underlying weakness is real, record it as a `primitive` for chaining instead.
 - Self-XSS, reflected XSS with only an alert-box proof, or XSS without demonstrated access to sensitive data, session material, privileged actions, or comparable real impact.
 - SQLi or other injection claims with no demonstrated attacker control, no shown sink reachability, or only speculative impact.
 - CSRF on low-impact actions, cosmetic actions, logout, preferences, or actions requiring unrealistic victim behavior.
 - Open redirect, clickjacking, user enumeration, rate-limit weakness, banner leakage, version disclosure, directory listing, stack traces, internal hostnames, or basic error-message leakage, unless they are shown as part of a serious exploit chain.
 - Memory corruption that is theoretical, non-triggerable from in-scope input, or not plausibly exploitable in the target environment.
 - Missing headers, cookie flags, CSP weaknesses, TLS observations, or crypto hygiene issues without a concrete exploit path and meaningful demonstrated impact.
-- Reports that effectively say "this could be dangerous if combined with something else" but do not show the something else.
+- Reports that claim an issue "could be dangerous if combined with something else" without demonstrating the other step; if the underlying weakness is real, record it as a `primitive` so chaining can check for a matching link.
 - Denial of service that is transient, single-user, self-targeting, easy to mitigate, requires disproportionate attacker resources, or does not create severe and realistic business / safety impact.
 - Authz findings that require already having the same privilege as the victim, or only expose trivial metadata.
 - Bugs that already require admin/root/shell access unless the privilege-escalation delta itself is the issue being reported.

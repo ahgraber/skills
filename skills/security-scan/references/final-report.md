@@ -58,6 +58,26 @@ Rows closed as `suppressed`, `not_applicable`, or `deferred` should appear in ca
 Do not silently drop a seeded/root-control row because a same-family neighboring finding survived.
 If attack-path analysis omitted a reportable validation row, populate a concise canonical attack path from the validation evidence and threat model rather than dropping the row.
 
+## Judgments, Primitives, and Chains
+
+Canonical findings support four optional fields checked during finalization (older producers may omit them):
+
+- `judgment`: the judging verdicts from `phase-judging.md`, rendered under each finding's Validation section.
+  - `run`: `confirmed`, `refuted`, `not_runnable`, or `not_run`.
+  - `challenge`: `upheld`, `disputed`, `refuted`, or `not_challenged`.
+  - `strength`: `strong`, `moderate`, or `weak`.
+  - `argument`: the challenger's argument (required when `challenge` is `disputed`).
+  - `ruling` (`upheld` or `refuted`) and `rulingReason`: the user's ruling and rationale (paired when present).
+- `kind`: `finding` (the default), `primitive`, or `chain`.
+- `primitive` (required when `kind` is `primitive`): `wouldNeed` and `wouldGive`, each a single sentence (`phase-chaining.md`).
+  Set a primitive's `severity` to rate the weakness in isolation.
+- `chain` (required when `kind` is `chain`): `links` (at least two links in execution order) and `breakAt` (the link where a fix breaks the chain most simply).
+  Each entry in `links`, as well as `breakAt`, references another finding in the same document by `ruleId`, `anchor`, and (when present) `instance`; finalization resolves and writes each entry's `findingId`.
+  Links may reference only primitives or ordinary findings, never another chain, and every chain must include at least one primitive.
+  Set the chain's primary location to its `breakAt` link and rate its `severity` by the chain's combined outcome.
+
+The generated report places ordinary findings and chains under `## Findings` (with each chain's links under `#### Chain`), and lists primitives under `## Primitives` along with the chains that use each one.
+
 ## Report Structure
 
 Use this report structure:

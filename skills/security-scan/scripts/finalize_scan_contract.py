@@ -31,6 +31,11 @@ SEVERITIES = {"critical", "high", "medium", "low", "informational"}
 CONFIDENCES = {"high", "medium", "low"}
 TARGET_KINDS = {"git_revision", "git_worktree", "git_diff", "directory_snapshot"}
 DISPOSITIONS = {"reported", "no_issue_found", "rejected", "not_applicable", "needs_follow_up"}
+FINDING_KINDS = {"finding", "chain", "primitive"}
+RUN_VERDICTS = {"confirmed", "refuted", "not_runnable", "not_run"}
+CHALLENGE_VERDICTS = {"upheld", "disputed", "refuted", "not_challenged"}
+EVIDENCE_STRENGTHS = {"strong", "moderate", "weak"}
+RULINGS = {"upheld", "refuted"}
 SARIF_LEVELS = {
     "critical": "error",
     "high": "error",
@@ -544,6 +549,7 @@ def _enrich_findings(manifest: dict[str, Any], findings: dict[str, Any]) -> None
 
     if len(finding_ids) != len(occurrence_ids):
         raise ContractError("findings: duplicate logical findings in one scan")
+    _resolve_chain_links(findings)
 
 
 # This validates many independent finding fields in sequence; the branch count
@@ -620,6 +626,124 @@ def _validate_finding(finding: dict[str, Any], context: str) -> None:  # noqa: C
     extensions = finding.get("extensions")
     if extensions is not None and not isinstance(extensions, dict):
         raise ContractError(f"{context}.extensions: expected an object")
+    _validate_kind_fields(finding, context)
+    _validate_judgment(finding, context)
+
+
+def _finding_kind(finding: dict[str, Any]) -> str:
+    """Return a finding's kind; a finding without one is an ordinary finding."""
+    return finding.get("kind", "finding")
+
+
+def _validate_kind_fields(finding: dict[str, Any], context: str) -> None:
+    kind = _finding_kind(finding)
+    if kind not in FINDING_KINDS:
+        raise ContractError(f"{context}.kind: unsupported kind: {kind}")
+    if kind == "primitive":
+        primitive = _require_dict(finding, "primitive", context)
+        _require_str(primitive, "wouldNeed", f"{context}.primitive")
+        _require_str(primitive, "wouldGive", f"{context}.primitive")
+    elif "primitive" in finding:
+        raise ContractError(f"{context}.primitive: only a finding of kind primitive carries primitive")
+    if kind == "chain":
+        chain = _require_dict(finding, "chain", context)
+        links = _require_list(chain, "links", f"{context}.chain")
+        if len(links) < 2:
+            raise ContractError(f"{context}.chain.links: a chain needs at least two links")
+        for index, link in enumerate(links):
+            _finding_ref_key(link, f"{context}.chain.links[{index}]")
+        _finding_ref_key(chain.get("breakAt"), f"{context}.chain.breakAt")
+    elif "chain" in finding:
+        raise ContractError(f"{context}.chain: only a finding of kind chain carries chain")
+
+
+def _validate_judgment(finding: dict[str, Any], context: str) -> None:
+    judgment = finding.get("judgment")
+    if judgment is None:
+        return
+    if not isinstance(judgment, dict):
+        raise ContractError(f"{context}.judgment: expected an object")
+    for key, allowed in (
+        ("run", RUN_VERDICTS),
+        ("challenge", CHALLENGE_VERDICTS),
+        ("strength", EVIDENCE_STRENGTHS),
+        ("ruling", RULINGS),
+    ):
+        value = judgment.get(key)
+        if value is not None and value not in allowed:
+            raise ContractError(f"{context}.judgment.{key}: unsupported value: {value}")
+    if judgment.get("challenge") == "disputed" and "argument" not in judgment:
+        raise ContractError(f"{context}.judgment.argument: a disputed finding needs the challenger's argument")
+    if "ruling" in judgment:
+        _require_str(judgment, "rulingReason", f"{context}.judgment")
+    elif "rulingReason" in judgment:
+        raise ContractError(f"{context}.judgment.rulingReason: a ruling reason needs a ruling")
+
+
+def _finding_ref_key(ref: Any, context: str) -> tuple[str, str, str]:
+    """Return the (ruleId, anchor, instance) key a chain link names."""
+    if not isinstance(ref, dict):
+        raise ContractError(f"{context}: expected an object naming ruleId, anchor, and optional instance")
+    rule_id = _require_str(ref, "ruleId", context)
+    anchor = _require_str(ref, "anchor", context)
+    instance = ref.get("instance", "")
+    if not isinstance(instance, str):
+        raise ContractError(f"{context}.instance: expected a string")
+    return rule_id, anchor, instance
+
+
+def _finding_key(finding: dict[str, Any]) -> tuple[str, str, str]:
+    identity = finding.get("identity") if isinstance(finding.get("identity"), dict) else {}
+    return str(finding.get("ruleId", "")), str(identity.get("anchor", "")), str(identity.get("instance", ""))
+
+
+def _resolve_chain_links(findings: dict[str, Any]) -> None:
+    """Write the findingId of each finding a chain names into its link and breakAt."""
+    by_key = {_finding_key(finding): finding for finding in findings["findings"] if isinstance(finding, dict)}
+    for index, finding in enumerate(findings["findings"]):
+        if not isinstance(finding, dict) or _finding_kind(finding) != "chain":
+            continue
+        chain = finding.get("chain")
+        if not isinstance(chain, dict):
+            continue
+        context = f"findings.findings[{index}].chain"
+        refs = [(f"{context}.links[{n}]", link) for n, link in enumerate(chain.get("links") or [])]
+        refs.append((f"{context}.breakAt", chain.get("breakAt")))
+        for ref_context, ref in refs:
+            target = by_key.get(_finding_ref_key(ref, ref_context))
+            if target is None:
+                raise ContractError(f"{ref_context}: names no finding in this scan")
+            existing = ref.get("findingId")
+            if existing is not None and existing != target.get("findingId"):
+                raise ContractError(f"{ref_context}.findingId: does not match the finding it names")
+            ref["findingId"] = target["findingId"]
+
+
+def _validate_chains(findings: dict[str, Any]) -> None:
+    """Check that each chain joins other findings, uses a primitive, and breaks at one of its links."""
+    by_id = {finding["findingId"]: finding for finding in findings["findings"]}
+    for index, finding in enumerate(findings["findings"]):
+        if _finding_kind(finding) != "chain":
+            continue
+        context = f"findings.findings[{index}].chain"
+        chain = finding["chain"]
+        link_ids = []
+        for n, link in enumerate(chain["links"]):
+            link_context = f"{context}.links[{n}]"
+            target = by_id.get(link.get("findingId"))
+            if target is None:
+                raise ContractError(f"{link_context}: names no finding in this scan")
+            if target is finding:
+                raise ContractError(f"{link_context}: a chain cannot link to itself")
+            if _finding_kind(target) == "chain":
+                raise ContractError(f"{link_context}: a link is a primitive or a finding, not another chain")
+            if target["findingId"] in link_ids:
+                raise ContractError(f"{link_context}: the chain names this finding twice")
+            link_ids.append(target["findingId"])
+        if not any(_finding_kind(by_id[link_id]) == "primitive" for link_id in link_ids):
+            raise ContractError(f"{context}.links: a chain uses at least one primitive")
+        if chain["breakAt"].get("findingId") not in link_ids:
+            raise ContractError(f"{context}.breakAt: must name one of the chain's links")
 
 
 def _validate_coverage(manifest: dict[str, Any], coverage: dict[str, Any], scan_dir: Path) -> None:
@@ -730,6 +854,7 @@ def _validate_findings(manifest: dict[str, Any], findings: dict[str, Any]) -> No
             raise ContractError(f"{context}: duplicate finding or occurrence id")
         finding_ids.add(finding_id)
         occurrence_ids.add(occurrence_id)
+    _validate_chains(findings)
 
 
 def _schema_type_matches(value: Any, expected: str) -> bool:
@@ -780,7 +905,7 @@ def _validate_schema_node(value: Any, schema: dict[str, Any], context: str) -> N
                 # `contains` counts how many items validate, so a raise is a normal outcome.
                 try:
                     _validate_schema_node(item, contains, context)
-                except ContractError:  # noqa: PERF203
+                except ContractError:
                     pass
                 else:
                     matches += 1
@@ -1066,6 +1191,7 @@ def _sarif_result(
         "category": finding["taxonomy"]["category"],
         "confidence": finding["confidence"]["level"],
         "findingId": finding["findingId"],
+        "kind": _finding_kind(finding),
         "occurrenceId": finding["occurrenceId"],
         "severity": finding["severity"]["level"],
     }

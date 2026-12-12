@@ -58,16 +58,25 @@ Resolve `<python_command>` to the configured Python interpreter (`$PYTHON` when 
   - This is a coverage artifact, not a findings list: it should include checked surfaces with not_applicable, suppressed, deferred, or reportable dispositions.
 - Reviewed surfaces summary: `<coverage_dir>/reviewed_surfaces.md` if applicable
 
-## Validation (Phase 3) Paths
+## Judging (Phase 3) Paths
 
+- Consolidation (duplicates and failure modes): `<reconciliation_dir>/consolidation.json`
 - Scan-level validation summary: `<findings_dir>/validation_summary.md` if applicable
-- Per-finding validation report: `<findings_dir>/<candidate_id>/validation_report.md`
+- Per-finding validation report (including each run's command and printed output): `<findings_dir>/<candidate_id>/validation_report.md`
 - Per-finding validation artifacts: `<findings_dir>/<candidate_id>/validation_artifacts/`
+- Challenger batches: `<reconciliation_dir>/challenges/challenge-NN.json`
+- User rulings: `<reconciliation_dir>/rulings.md`
+- Hunts (deep scan only): `<reconciliation_dir>/hunts/<failure-mode-slug>.json`
 
 ## Attack-Path Analysis (Phase 4) Paths
 
 - Scan-level attack-path analysis report: `<findings_dir>/attack_path_analysis_report.md` if applicable
 - Per-finding attack-path analysis report: `<findings_dir>/<candidate_id>/attack_path_analysis_report.md`
+
+## Chaining (Phase 5) Paths
+
+- Chain builder output: `<reconciliation_dir>/chains.json`
+- Per-chain directory: `<findings_dir>/<chain_id>/`, with the same ledger, validation, and attack-path files as a candidate
 
 ## Final Report Paths
 

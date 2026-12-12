@@ -67,14 +67,14 @@ Examples that usually should not remain `high`/`critical` without very strong pr
 - Internal-only defects without realistic attacker reachability
 - The report shows a bug class in isolation, but not a realistic exploit path.
 - The issue requires the attacker to already have privileged, admin, root, console, shell, or code-execution access.
-- "Could maybe matter if chained with many assumptions" arguments
+- "Could maybe matter if chained with many assumptions" arguments; if the underlying weakness is real, record it as a `primitive` for chaining instead.
 - Self-XSS, reflected XSS with only an alert-box proof, or XSS without demonstrated access to sensitive data, session material, privileged actions, or comparable real impact.
 - SQLi or other injection claims with no demonstrated attacker control, no shown sink reachability, or only speculative impact.
 - CSRF on low-impact actions, cosmetic actions, logout, preferences, or actions requiring unrealistic victim behavior.
 - Open redirect, clickjacking, user enumeration, rate-limit weakness, banner leakage, version disclosure, directory listing, stack traces, internal hostnames, or basic error-message leakage, unless they are shown as part of a serious exploit chain.
 - Memory corruption that is theoretical, non-triggerable from in-scope input, or not plausibly exploitable in the target environment.
 - Missing headers, cookie flags, CSP weaknesses, TLS observations, or crypto hygiene issues without a concrete exploit path and meaningful demonstrated impact.
-- Reports that effectively say "this could be dangerous if combined with something else" but do not show the something else.
+- Reports that claim an issue "could be dangerous if combined with something else" without demonstrating the other step; if the underlying weakness is real, record it as a `primitive` so chaining can check for a matching link.
 - Denial of service that is transient, single-user, self-targeting, easy to mitigate, requires disproportionate attacker resources, or does not create severe and realistic business / safety impact.
 - Authz findings that require already having the same privilege as the victim, or only expose trivial metadata.
 - Bugs that already require admin/root/shell access unless the privilege-escalation delta itself is the issue being reported.
@@ -107,16 +107,23 @@ Severity adjustment guidance:
 
 Final policy-adjustment guidance:
 
+The final policy decision is a reportable severity, `primitive`, or `ignore`.
+Use `primitive` instead of `ignore` when the only blocker is something the attacker lacks: another defect, a privilege, a network position, a precondition, or a value they do not possess.
+The underlying weakness must still be real, giving the attacker a capability or data they did not already have once that need is met.
+Record `would_need` (the missing defect or precondition) and `would_give` (what the attacker gains once it is met) for chaining (`phase-chaining.md`).
+Keep `ignore` for false positives, non-security bugs, components outside any real product surface, and weaknesses where the actor controlling the input already possesses the resulting privilege or access.
+
 - Apply hard suppression first:
   - self-only impact -> `ignore`
-  - unachievable or highly unrealistic preconditions -> `ignore`
-  - privileged-only, operator-only, developer-only, physical-access-only, or protected-write-path preconditions -> `ignore`, unless the privilege-escalation delta itself is the issue
+  - unachievable or highly unrealistic preconditions -> `primitive` if the weakness is real and another defect could supply the precondition; otherwise `ignore`
+  - privileged-only, operator-only, developer-only, physical-access-only, or protected-write-path preconditions -> reportable if the privilege-escalation delta itself is the issue; `primitive` if the weakness grants a capability beyond what that actor already holds; `ignore` if it does not grant anything new
 - Then weight likelihood using the established network scope:
   - `remote` usually supports high likelihood when the attacker position is realistic and in scope
   - `local_network` usually supports medium likelihood unless the evidence is stronger or weaker
   - `localhost` usually supports low likelihood unless a lower-privileged attacker can realistically reach that listener
   - `none` does not increase likelihood based on exposure
-- Then decide reportability using the existing facts:
+- Then decide reportability using the existing facts.
+  For a real weakness that the hard-suppression rules above already made a `primitive`, keep `primitive`; the two rules below that depend on the attacker's position or privilege set `ignore` only when the weakness grants nothing new.
   - if the component is not part of a real product surface or meaningful production workflow, set `ignore`
   - if repository evidence does not establish a realistic lower-privileged in-scope attacker path, set `ignore`
   - if the path is internal-only, developer-only, operator-only, localhost-only, privileged-local, or otherwise not meaningfully reportable in context, set `ignore`
@@ -165,5 +172,9 @@ Priority mapping after final severity:
 Use this mapping after the final policy-adjustment pass determines the final reportable severity.
 Do not assign a priority to findings whose final policy decision is `ignore`.
 
+When the matrix outputs `ignore` for a real weakness solely because likelihood is low, record it as a `primitive` and set `would_need` to the condition that keeps likelihood low.
+When the matrix outputs `ignore` because standalone impact is low, record it as a `primitive` if its output could feed another weakness (such as an identifier, token, path, version, or timing signal); otherwise keep `ignore`.
+
 Once the facts are set, use the severity calibration and final policy-adjustment matrix mechanically.
 Do not re-argue severity from scratch afterward.
+Evaluate each chain (`phase-chaining.md`) through the same matrix using the attack-path facts for its combined outcome.

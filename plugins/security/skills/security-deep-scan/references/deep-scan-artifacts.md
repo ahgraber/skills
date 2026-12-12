@@ -1,6 +1,6 @@
 ---
 name: deep-scan-artifacts
-description: Worker artifact layout, canonical merge outputs, support-artifact assembly, and the terminal evidence the centralized tail needs. Loaded by SKILL.md when assigning worker paths, after each merge pass, and before validation.
+description: Worker artifact layout, canonical merge outputs, support-artifact assembly, and the terminal evidence required before the post-discovery phases. Loaded by SKILL.md when assigning worker paths, after each merge pass, and before judging.
 ---
 
 # Deep Scan Artifacts
@@ -135,7 +135,7 @@ This is exhaustive-scan workflow plumbing for the normal downstream phases, not 
   - preserve distinct shards and families separately
   - if worker dispositions disagree, keep the more conservative unresolved or open state for centralized validation to settle
 
-Write the canonical consolidated versions back to the numbered standard paths above so the validation phase in `references/phase-validation.md` receives the normal exhaustive-scan inputs it expects.
+Write the canonical consolidated versions back to the numbered standard paths above so the post-discovery phases (`references/post-discovery.md`) receive the normal exhaustive-scan inputs that judging and validation expect.
 
 These support-artifact assemblies are mechanical context assembly only:
 
@@ -146,16 +146,16 @@ These support-artifact assemblies are mechanical context assembly only:
 - they must not treat a support-ledger omission or weaker worker disposition as permission to remove a canonical discovery candidate
 - if the assembled exhaustive-scan support artifacts conflict with the canonical merged `finding_discovery_report.md`, treat that as a consistency problem to repair before validation, not as authority to drop the candidate
 
-## Terminal Evidence Before the Centralized Tail
+## Terminal Evidence Before the Post-Discovery Phases
 
-It is not valid to continue into validation, attack-path analysis, or canonical finalization merely because:
+It is not valid to continue into judging, validation, attack-path analysis, or canonical finalization merely because:
 
 - the first round produced a strong-looking candidate set
 - the coordinator believes the merged inventory is "good enough"
 - validation work has already started opportunistically
 - the final report would be useful even without a terminal discovery-loop state
 
-Before the centralized tail begins, ensure the discovery artifacts contain the terminal evidence needed to justify it:
+Before the post-discovery phases begin, verify that the discovery artifacts contain the terminal evidence needed to justify entering them:
 
 - the final completed round's merge record
 - the final completed round's candidate inventory

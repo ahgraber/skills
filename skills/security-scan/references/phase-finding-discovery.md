@@ -32,6 +32,14 @@ If the scan target is repository-wide or a scoped path, follow the procedure in 
 
 ## Discovery Checklist
 
+Review each file in two passes:
+
+1. Trace present code.
+   Follow each attacker-controlled input to every security-relevant operation it reaches and inspect the guard on that operation.
+2. Check for missing controls.
+   For each entry point and each operation that modifies state, returns data, or makes a trust decision, list the authentication, authorization, ownership, tenant, rate, size, and state checks it requires and verify that each one is enforced.
+   Treat any check performed on sibling entry points but omitted here as a candidate.
+
 Use this checklist to keep discovery specific without turning it into validation or attack-path analysis:
 
 - Use tools to inspect the changed files and the minimum supporting files they rely on before deciding anything.
@@ -100,7 +108,8 @@ Use this checklist to keep discovery specific without turning it into validation
 - For command/action runners, enumerate every attacker-controllable argument type and execution mode before closing command-injection coverage.
   Treat type-safety maps, unsafe-type denylists, template substitution, shell wrapping, direct-exec branches, webhook/API argument ingestion, and frontend-only widget constraints as separate controls.
   A denylist that covers `raw`, `url`, or `email` does not close `password`, `checkbox`, `confirmation`, choice, or other nil/no-op typecheck branches that can still render into shell commands.
-- For XML parser and converter candidates, include feature-setup and resolver lines when hardening is best-effort, fail-open, or incomplete. `FEATURE_SECURE_PROCESSING` alone, swallowed/logged `setFeature` failures, or a safe default parser does not suppress caller-supplied parser factories/readers or converter paths that create SAX/DOM/StAX/Transformer sources from untrusted data.
+- For XML parser and converter candidates, include feature-setup and resolver lines when hardening is best-effort, fail-open, or incomplete.
+  `FEATURE_SECURE_PROCESSING` alone, swallowed/logged `setFeature` failures, or a safe default parser does not suppress caller-supplied parser factories/readers or converter paths that create SAX/DOM/StAX/Transformer sources from untrusted data.
 - For resource-serving and static-file paths, include the allowlist, matcher, canonicalization, URL decoding, and resource-selection line that decides whether an attacker-chosen path is allowed.
   Do not replace a vulnerable legacy or package API handler with a safer sibling handler.
   For restore/import/export, backup, admin, or login-named routes, also verify the exact global middleware and decorator semantics before assuming authentication is required; optional or conditional login wrappers keep the route anonymous when the enabling auth configuration is absent.
@@ -177,6 +186,7 @@ Otherwise, for each candidate include:
 - `relevant_lines` for diff-scoped scans when the bug overlaps the diff and those lines are relevant to the bug
 - taxonomy with CWE IDs when known
 - enough evidence that a later reviewer can understand why the candidate is technically plausible before validation
+- the claim fields required by judging (`phase-judging.md`, The Claim): `site`, `input` (the distinguishing attacker input, or `null`), `expected` (the secure behavior for that input), `source` (the authority for `expected`, or `null`), `predicted` (what the current code does), and `failure_mode` (a name and a one-sentence mechanism with no file, function, or variable names)
 
 When candidates are emitted, create the per-finding directory from `scan-artifacts.md` and append one discovery receipt to that finding's candidate ledger.
 The ledger row should identify the candidate, scan scope, discovery status, affected locations, and the discovery artifact or evidence that produced it.

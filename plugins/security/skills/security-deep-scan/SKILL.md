@@ -1,7 +1,7 @@
 ---
 name: security-deep-scan
 description: |-
-  Use when the user asks for a deep, exhaustive, multi-pass, or variance-reducing repository-wide or scoped-path security scan. Run repeated independent discovery passes over one resolved scope with worker-specific threat models, semantically merge candidates, synthesize one canonical validation threat model, then run validation, attack-path analysis, canonical JSON completion, and generated reporting once. Do not use for PRs, commits, branch diffs, or working-tree diffs.
+  Use when the user asks for a deep, exhaustive, multi-pass, or variance-reducing repository-wide or scoped-path security scan. Run repeated independent discovery passes over one resolved scope with worker-specific threat models, semantically merge candidates, synthesize one canonical validation threat model, then judge each candidate with runs and a challenger, hunt every other instance of each confirmed failure mode, analyze attack paths, chain primitives, and generate the report once. Do not use for PRs, commits, branch diffs, or working-tree diffs.
 metadata:
   short-description: Run a deeper security scan
   capability-profile: security_deep_scan
@@ -22,7 +22,7 @@ The wrapper owns orchestration only:
 2. run repeated independent discovery workers, each of which generates its own target-specific threat model before following `references/phase-finding-discovery.md`
 3. semantically merge discovery outputs into one canonical candidate inventory
 4. synthesize one canonical validation threat model from the worker threat models after discovery reaches a terminal state
-5. follow `references/phase-validation.md`, `references/phase-attack-path-analysis.md`, canonical JSON completion, and generated report finalization once
+5. run the post-discovery phases once (`references/post-discovery.md`): judging, hunting, attack-path analysis, chaining, canonical JSON completion, and generated report finalization
 
 Do not replace the established scan rules with custom shortcuts.
 
@@ -33,7 +33,7 @@ Follow the returned block/warn/suggest/ready results.
 On `blocked` or `incomplete`, present the exact reasons and any advisory guidance and config delta, ask the user whether to apply the remediation, and stop for the answer before substantive work; do not auto-fail.
 Do not treat a config value that differs from a suggested patch as a warning unless the capability requirement itself is unmet.
 
-The phase references (`references/phase-threat-model.md`, `references/phase-finding-discovery.md`, `references/phase-validation.md`, `references/phase-attack-path-analysis.md`) and the repository-wide and scoped-path exhaustive-scan machinery (`references/repository-wide-scan.md`) are bundled with this skill and always available, so no plugin-availability check is required before starting substantive scan phases.
+The phase references (`references/phase-threat-model.md`, `references/phase-finding-discovery.md`, `references/phase-judging.md`, `references/phase-validation.md`, `references/phase-attack-path-analysis.md`, `references/phase-chaining.md`, `references/hunting.md`) and the repository-wide and scoped-path exhaustive-scan machinery (`references/repository-wide-scan.md`) are bundled with this skill and always available, so no plugin-availability check is required before starting substantive scan phases.
 
 This workflow does require parallel delegated workers for repeated discovery.
 Treat explicit invocation of Deep Security Scan as the user's request for this delegated-worker workflow.
@@ -45,7 +45,7 @@ These orchestration and worker rules are purpose-built for deep scanning and tak
 
 ## Cost Gate
 
-Deep Security Scan is the highest-volume workflow in this set, by design: it re-runs discovery with six workers per round, repeating rounds until discovery is saturated or capped, so its discovery work is roughly an ordinary security scan's discovery × six × the number of rounds, plus the centralized validation and attack-path tail.
+Deep Security Scan is the highest-volume workflow in this set, by design: it re-runs discovery with six workers per round, repeating rounds until discovery is saturated or capped, so its discovery work is roughly an ordinary security scan's discovery × six × the number of rounds, plus the post-discovery phases: a run or challenge per candidate, a hunter per confirmed failure mode, attack-path analysis, and chaining.
 
 After the capability preflight returns `ready` and the target is resolved, and before goal setup or the first discovery round:
 
@@ -61,11 +61,11 @@ After the capability preflight returns `ready` and the target is resolved, and b
 ## Goal Setup
 
 After the capability preflight returns `ready`, if your host has goal/todo/task-tracking tools, create the coordinator goal capturing the objective; otherwise state the same objective in your first visible update and track it yourself.
-The objective should state that the scan must not stop until the shared exhaustive worklists exist, discovery either reaches a terminal state or records the first-round no-plausible-candidates path, canonical discovery artifacts and any candidate ledgers are assembled, centralized validation and attack-path receipts are complete or explicitly deferred when those phases are required, and the final markdown report is written.
+The objective should state that the scan must not stop until the shared exhaustive worklists exist, discovery either reaches a terminal state or records the first-round no-plausible-candidates path, canonical discovery artifacts and any candidate ledgers are assembled, post-discovery judging, hunting, attack-path, and chaining evidence is complete or explicitly deferred when those phases are required, and the final markdown report is written.
 
 Use objective wording shaped like:
 
-`Run the Deep Security Scan for <resolved repository target>; do not stop until the shared exhaustive worklists exist, discovery is saturated, capped, or on the first-round no-plausible-candidates path, canonical discovery artifacts and any candidate ledgers are assembled, centralized validation and attack-path receipts are complete or explicitly deferred when those phases are required, and the final markdown report is written.`
+`Run the Deep Security Scan for <resolved repository target>; do not stop until the shared exhaustive worklists exist, discovery is saturated, capped, or on the first-round no-plausible-candidates path, canonical discovery artifacts and any candidate ledgers are assembled, post-discovery judging, hunting, attack-path, and chaining evidence is complete or explicitly deferred when those phases are required, and the final markdown report is written.`
 
 If a compatible active goal already exists in the coordinator thread, continue under it instead of creating a duplicate.
 
@@ -75,7 +75,7 @@ The coordinator owns the top-level Deep Security Scan goal and must not mark it 
 - every completed round has exactly six usable worker outputs, all workers idle, merge records, candidate inventories, and novelty comparison artifacts
 - the discovery loop has a recorded terminal state of `saturated` or `capped`
 - the canonical merged discovery report, deduped candidates, repository coverage ledger, and per-candidate ledgers are aligned
-- for scans that enter the centralized tail, centralized validation and attack-path analysis have written required receipts or explicit deferred reasons for every canonical candidate or closure row that requires them
+- for scans that enter the post-discovery phases, judging, hunting, attack-path analysis, and chaining have written the evidence required in `references/post-discovery.md` § Evidence Before Finalizing, or explicit deferred reasons for every canonical candidate or closure row that requires them
 - the final markdown report has been written to the resolved final scan path
 
 Do not enter `Goal Setup` until the capability preflight has returned `ready` and the `Cost Gate` has been approved by the user.
@@ -106,7 +106,7 @@ Do not relax, reinterpret, or replace them with coordinator improvisation.
 - merge candidates only when the merged candidate's remediation would remediate every upstream candidate being merged; if fixing the merged issue would leave any upstream issue independently exploitable, independently reportable, or otherwise materially unresolved, keep them separate
 - maintain the standard `finding_discovery_report.md` candidate shape through every merge pass; the merged report is the canonical candidate inventory, not a later summary derived from some other inventory
 - every canonical merged candidate must remain present in the merged discovery report passed to validation unless validation itself later rejects it; no candidate may disappear during artifact synthesis or support-artifact consolidation
-- every canonical merged candidate must have a standard canonical `findings/<candidate_id>/candidate_ledger.jsonl` record that names the absorbed worker candidates and ledgers it subsumes before centralized validation begins
+- every canonical merged candidate must have a standard canonical `findings/<candidate_id>/candidate_ledger.jsonl` record that names the absorbed worker candidates and ledgers it subsumes before judging begins
 - do not spawn a later round until the prior round has fully completed its output collection, worker idle transition, merge, and novelty comparison
 - stop only after a fully completed round produces zero new canonical merged discovery candidates
 - an incomplete round, failed spawn, or partial merge is never evidence of saturation
@@ -195,7 +195,7 @@ Each discovery worker must be independent:
 - same canonical worker brief except for mechanical substitutions such as target metadata, round id, worker id, and output paths
 - the same parent-provided authoritative `<discovery_dir>/rank_input.jsonl` and exhaustive `<discovery_dir>/deep_review_input.jsonl` inputs
 - no access to prior workers' findings or merge outputs
-- no top-level `references/phase-validation.md`, no top-level `references/phase-attack-path-analysis.md`, and no canonical finalization
+- no top-level judging, validation, hunting, attack-path analysis, or chaining, and no canonical finalization
 - no file edits
 
 The goal is not shallow parallelism; the goal is independent high-quality discovery diversity from repeated same-brief stochastic passes.
@@ -207,40 +207,31 @@ Give every worker the text block in that file verbatim, with only the substituti
 
 ## Discovery Artifacts
 
-Read `references/deep-scan-artifacts.md` before you assign worker output paths, after each merge pass, and before the centralized tail.
-It defines the worker artifact layout and the affected-location contract, the canonical outputs each merge pass retains, the support artifacts to assemble before validation, and the terminal evidence the centralized tail needs.
+Read `references/deep-scan-artifacts.md` before you assign worker output paths, after each merge pass, and before starting the post-discovery phases.
+It defines the worker artifact layout and the affected-location contract, the canonical outputs each merge pass retains, the support artifacts to assemble before judging, and the terminal evidence required before the post-discovery phases begin.
 
 ## Semantic Merge After Each Round
 
 Read `references/semantic-merge.md` before each merge pass.
 
-## Centralized Tail
+## Post-Discovery Phases
 
-Enter the centralized tail only after the discovery loop has a recorded terminal state:
+Enter the post-discovery phases only after the discovery loop has a recorded terminal state:
 
 - **saturated**: a fully completed round added zero new canonical clusters of any kind
 - **capped**: the maximum round count was reached while novelty was still appearing
 
-Before you begin, assemble the support artifacts in `references/deep-scan-artifacts.md` § Exhaustive Scan Support Artifact Assembly, and confirm the evidence in § Terminal Evidence Before the Centralized Tail.
+Then read `references/post-discovery.md` and follow its steps in order:
 
-Once the recorded terminal state is present:
+1. sanity-check the canonical candidate inventory and synthesize one canonical validation threat model from the worker threat models
+2. judge every canonical candidate (`references/phase-judging.md`): assign failure modes with the consolidator, run each candidate that has an input, challenge candidates that a run did not settle, and collect user rulings on disputed critical and high candidates
+3. hunt (`references/hunting.md`): dispatch one hunter per failure mode with a confirmed or upheld candidate to list and evaluate every applicable site in scope, then judge the hunters' new claims
+4. run attack-path analysis once, keeping real weaknesses that need another step as primitives
+5. chain (`references/phase-chaining.md`): join primitives and reportable findings into chains, judge each chain, and rate each chain by its combined outcome
+6. author the canonical JSON once and run finalization
 
-1. sanity-check the canonical candidate inventory and canonical merged `finding_discovery_report.md` against the underlying discovery evidence
-   - remove accidental overclaims
-   - repair merges that collapsed distinct issues
-   - ensure affected locations and proof tuples remain concrete
-   - confirm no canonical candidate disappeared while producing the standard discovery artifact
-   - confirm `<reconciliation_dir>/deduped_candidates.jsonl` and the canonical per-candidate ledgers match the same merged candidate set and preserve worker provenance
-2. synthesize one canonical validation threat model from the worker threat models and write it to the standard per-scan `<context_dir>/threat_model.md` path
-   - preserve distinct attacker models, trust boundaries, privileged surfaces, and risk framings that remain relevant to canonical merged candidates
-   - normalize contradictions conservatively rather than erasing plausible but materially useful threat-model distinctions
-   - treat this canonical validation threat model as downstream context for validation and attack-path analysis, not as a retroactive filter over the discovery candidate set
-3. confirm `<context_dir>/threat_model.md` exists, then follow `references/phase-validation.md` once over the canonical merged discovery inputs
-4. follow `references/phase-attack-path-analysis.md` once over the surviving validated findings and closure rows that require it
-5. populate the complete canonical manifest, findings, and coverage JSON once by authoring the canonical JSON contract per `references/final-report.md`, then run `python <plugin_dir>/scripts/finalize_scan_contract.py --scan-dir <scan_dir> --source-root <repo_root>` so finalization generates the markdown report projection
-
-Do not bypass validation simply because a candidate recurred across multiple discovery workers.
-Recurrence is search evidence, not reportability proof.
+Do not bypass judging because a candidate recurred across discovery workers.
+Recurrence shows that multiple workers noticed the same area, not that the candidate is valid or reportable.
 
 ## Final Output Rules
 
@@ -255,7 +246,7 @@ Recurrence is search evidence, not reportability proof.
   - candidate recurrence
   - semantic cluster ids
   - raw novelty metrics
-- If no findings survive the centralized pipeline, produce the ordinary security-scan no-findings report.
+- If no findings survive the post-discovery phases, produce the ordinary security-scan no-findings report.
 
 ## Failure Handling
 
@@ -273,5 +264,5 @@ Recurrence is search evidence, not reportability proof.
 - Do not widen or reinterpret a scoped-path target after it has been resolved.
 - Do not collapse the security-scan phases together.
 - Do not let discovery workers see one another's results.
-- Do not let repeated speculative phrasing turn into a reportable issue without centralized validation.
+- Do not let repeated speculative phrasing turn into a reportable issue without judging.
 - Do not merge away independently reachable vulnerable instances that the security scan would normally keep separate.
