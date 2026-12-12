@@ -7,14 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-10
+
 ### Added
 
 - `agent-bridge` — an `antigravity` adapter drives the Google Antigravity CLI (`agy`). `spawn --agent antigravity --prompt "..."` opens the session with its first prompt and keeps the TUI running. The spawn refuses `--dangerously-skip-permissions` in each spelling `agy` accepts, such as `-dangerously-skip-permissions` and `--dangerously-skip-permissions=true`, and inline `--settings` JSON that sets `"toolPermission": "always-proceed"`. It marks the posture `OVERRIDDEN` for any other `--settings` value and for `--remote-agent`, whose remote permissions default to running every command without asking.
+- `security-scan`, `security-deep-scan` — chaining. Real weaknesses that an attacker cannot exploit alone because they require another defect, a privilege, a network position, or another unmet precondition are now retained as `primitive` entries with what they need and what they grant, instead of being dropped as `ignore`. Low-impact outputs that another weakness could use as input (such as an identifier, token, path, version, or timing signal) are retained the same way. A chaining phase then joins primitives and reportable findings, verifying every link at a `file:line`, and reports each chain as one finding rated by its combined outcome and placed at the link where a fix breaks the chain most simply. The report lists primitives in a dedicated section alongside any chains that use them. `findings.json` gains optional `kind`, `primitive`, `chain`, and `judgment` fields, and finalization rejects any chain whose links reference a nonexistent finding, repeat a finding, do not include a primitive, or set `breakAt` to a link outside the chain. Scans written before this version still finalize.
+- `security-deep-scan` — hunters. For each failure mode with a confirmed or upheld finding, a hunter states the broken security rule, enumerates every applicable site in the scan scope, and checks whether each site enforces the rule, violates it, or was not checked. Any new claims that a hunter reports go through judging like any other candidate.
 
 ### Changed
 
 - `agent-bridge` — `spawn --agent claude` refuses inline `--settings` JSON that sets `permissions.defaultMode` to `bypassPermissions` or `dontAsk`, as it already refused `--permission-mode` with those values. A settings file path still runs, with the posture marked `OVERRIDDEN`.
 - Plugins — in Antigravity, each plugin shows a display name, such as "Spec-Driven Development" for `sdd`, and two starter prompts on its detail page. Its logo now sits outside a dot-folder, so all nine plugins pass `agy plugin validate --strict`, which Google's Marketplace requires. Claude Code, Codex, and Copilot are unchanged.
+- `security-scan`, `security-deep-scan` — findings are judged by roles independent of the worker that discovered them, as in `code-review`. Each candidate states a distinguishing attacker input, the expected secure behavior with its source, and its failure mode. A consolidator groups duplicates and assigns failure modes. Validation executes each candidate that has an input and records `confirmed`, `refuted`, or `not_runnable` strictly from captured run output. A challenger argues against every candidate that a run did not settle, and the user rules on disputed critical and high candidates before attack-path analysis. Refuted candidates are recorded in coverage as rejected with their reason. Discovery also reviews each file in two passes: one traces attacker input through existing code, and one checks each entry point and sensitive operation for missing controls. Deep scans cost more than before because the post-discovery phases add challengers and hunters.
 
 ## [4.1.2] - 2026-12-05
 
@@ -700,4 +705,5 @@ MINOR, fixes bump PATCH.
 [4.1.0]: https://github.com/ahgraber/skills/compare/skills-v4.0.1...skills-v4.1.0
 [4.1.1]: https://github.com/ahgraber/skills/compare/skills-v4.1.0...skills-v4.1.1
 [4.1.2]: https://github.com/ahgraber/skills/compare/skills-v4.1.1...skills-v4.1.2
-[unreleased]: https://github.com/ahgraber/skills/compare/skills-v4.1.1...HEAD
+[4.2.0]: https://github.com/ahgraber/skills/compare/skills-v4.1.2...skills-v4.2.0
+[unreleased]: https://github.com/ahgraber/skills/compare/skills-v4.2.0...HEAD

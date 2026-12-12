@@ -1,7 +1,7 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "harness",
-  "version": "4.1.2",
+  "version": "4.2.0",
   "description": "Work across agent harnesses: drive an agent in another harness over tmux, and author or tune skills.",
   "author": {
     "name": "ahgraber",

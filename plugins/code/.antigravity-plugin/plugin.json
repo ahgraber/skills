@@ -1,7 +1,7 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "code",
-  "version": "4.1.2",
+  "version": "4.2.0",
   "description": "Review, reshape, and ship code: review, simplify, refactor, debug, test, API design, shell, secure coding, changelogs, and Jujutsu.",
   "author": {
     "name": "ahgraber",
