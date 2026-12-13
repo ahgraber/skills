@@ -16,7 +16,7 @@ Four invariants make this safe and cheap — they are load-bearing, not optional
 
 1. **Raw-to-disk.**
    Every fetch is dumped verbatim to a tmpfile.
-   Subagents return only `{claim, source-url, raw-pointer, self-tag}` — never raw content upward.
+   Subagents return only `{claim, source-url, raw-pointer, query, self-tag}` — never raw content upward.
 2. **Review re-derives from raw.**
    The verification valve checks contested/load-bearing claims against the raw tmpfiles, never against the distilled findings ledger.
 3. **Review fans out by claim.**
@@ -133,11 +133,15 @@ Map the tools you have to these capability needs; native search/fetch is the flo
 
 Directives:
 
+- **Queries never presuppose the answer.**
+  A query names the subject and the kind of evidence to find, and leaves the answer to the results.
+  It contains no guessed value, candidate conclusion, direction ("why X fails", "X beats Y"), or term that only sources agreeing with one answer would use.
+  Test each query: would a source that contradicts the expected answer still match it?
+  A search engine returns pages that match the query, so a query that contains a guess returns a sample that confirms the guess, and every citation in that sample still checks out.
 - **Read full sources, not snippets.**
   Search snippets locate; only a full fetch grounds a claim.
 - **Cross-source corroboration is mandatory for web claims** — no native provenance to lean on.
-- Subagents own all token-heavy retrieval; the orchestrator and synthesizer never call retrieval
-  tools directly (keeps the synthesis window clean — invariant 1).
+- Subagents own all token-heavy retrieval; the orchestrator and synthesizer never call retrieval tools directly (keeps the synthesis window clean — invariant 1).
 
 ## Keeping the User Updated
 
@@ -172,9 +176,6 @@ Hand off or compose at these flow points:
 
 ## References
 
-- `references/round-playbook.md` — per-round steps, artifact schemas (topic-map, findings-ledger,
-  tmpfile/pointer), subagent dispatch templates, model-tier map, saturation definition.
-- `references/verification.md` — review valve procedure, claim selection, verdict taxonomy,
-  evidence-strength, conflict resolution, single-source/replication flags.
-- `references/temporal-and-output.md` — intent→temporal-precision table, date phrasing, report
-  contract and skeleton.
+- `references/round-playbook.md` — per-round steps, artifact schemas (topic-map, findings-ledger, tmpfile/pointer), subagent dispatch templates, model-tier map, saturation definition.
+- `references/verification.md` — review valve procedure, claim selection, verdict taxonomy, evidence-strength, conflict resolution, single-source/replication flags.
+- `references/temporal-and-output.md` — intent→temporal-precision table, date phrasing, report contract and skeleton.

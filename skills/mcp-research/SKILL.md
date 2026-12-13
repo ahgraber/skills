@@ -51,6 +51,8 @@ When none of these is available, fall back to native web search and fetch, and s
    - Add code-context and web search only when you need cross-source confirmation or broader context.
 3. When the docs tool resolves library ids, resolve the id before querying docs unless the exact id (Context7's `/org/project` form, or the equivalent) is already provided.
 4. Keep queries specific (library + feature + version/error) to reduce noisy results.
+   Never put a guessed answer in a query: search "httpx latest release", not "httpx 0.28 latest release".
+   A query that contains a guess returns pages that match the guess.
 5. Synthesize findings and clearly separate sourced facts from inferences.
 
 ## Quality Rules
