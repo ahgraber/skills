@@ -18,6 +18,8 @@ Verify a claim only if it is:
 - **Contested** — sources disagree, or the ledger has a `contested-on-its-face` tag.
 - **Surprising** — counterintuitive, novel, or extraordinary.
 - **Single-source** — only one source supports it (`single-source` tag).
+- **Presupposed** — the ledger `query` that surfaced its source contains the claim's value, conclusion, or direction.
+  When selecting claims, compare each row's `query` with its claim; a search subagent that wrote a presupposing query will not tag it as one.
 
 Skip well-corroborated, mundane, background claims.
 The `self-tag` column triages where to spend.
@@ -28,7 +30,12 @@ The `self-tag` column triages where to spend.
 2. Dispatch **one skeptic verifier per claim** (or small batch), in parallel.
 3. Each verifier is told to **try to refute** the claim and to read the **raw tmpfile** at the claim's pointer — not the ledger summary, not a fresh search unless the raw is insufficient.
    Default to the more skeptical verdict when uncertain.
-4. Record a verdict + confidence on the ledger row.
+   Any fresh search a verifier runs follows the same presupposition rule: it never contains the claim under test.
+4. For a **presupposed** claim, decide whether the claim depends on its sources being representative (an aggregate, a range, a typical value, "most experts agree").
+   If it does, the sources cannot support it however accurately they are quoted, because the query selected them for agreement.
+   Re-run the search with a query that does not presuppose the answer and judge the claim from those results.
+   If it does not (a single fact that one source states directly), verify it as usual.
+5. Record a verdict + confidence on the ledger row.
 
 This is invariant 2 in action: the combine step (where the model is weakest) is re-grounded in source.
 A verifier that only reads the distilled claim defeats the whole design.
@@ -50,10 +57,8 @@ Never state a verdict without citing the specific raw pointer that grounds it.
 
 ## Evidence strength and independence
 
-- Tag each supported claim with evidence strength: primary vs secondary source; direct
-  measurement vs assertion; corroborated vs single-source.
-- **Flag single-origin claims**: if every supporting source traces to one author, org, or study,
-  mark it — multiple citations of one origin are not independent corroboration.
+- Tag each supported claim with evidence strength: primary vs secondary source; direct measurement vs assertion; corroborated vs single-source.
+- **Flag single-origin claims**: if every supporting source traces to one author, org, or study, mark it — multiple citations of one origin are not independent corroboration.
 - Prefer **primary sources**.
   When a secondary source makes a claim, follow it to the primary and cite that.
 
@@ -63,11 +68,9 @@ When sources genuinely disagree:
 
 1. **Present both positions side-by-side** with their evidence and verdicts.
    Do not silently pick a winner.
-2. State **why** they differ when determinable: different dates, scopes, methods, definitions, or
-   conflicts of interest.
+2. State **why** they differ when determinable: different dates, scopes, methods, definitions, or conflicts of interest.
 3. If one position has materially stronger evidence, say so and why — but keep the other visible.
-4. If the conflict cannot be resolved from available sources, mark it **Uncertain** and add it to
-   the gaps/limitations section.
+4. If the conflict cannot be resolved from available sources, mark it **Uncertain** and add it to the gaps/limitations section.
 
 ## Triggering R4
 

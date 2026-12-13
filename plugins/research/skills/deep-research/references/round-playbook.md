@@ -49,14 +49,15 @@ One row per claim.
 The pointer is what makes synthesis lossless.
 
 ```markdown
-| id | claim | source-url | raw-pointer | self-tag | verdict | confidence |
-|----|-------|-----------|-------------|----------|---------|------------|
-| f1 | ...   | <https://…> | raw/foo-1.md#L40-58 | single-source | Uncertain | low |
+| id | claim | source-url | raw-pointer | query | self-tag | verdict | confidence |
+|----|-------|-----------|-------------|-------|----------|---------|------------|
+| f1 | ...   | <https://…> | raw/foo-1.md#L40-58 | "therapist session rates Seattle survey" | single-source | Uncertain | low |
 ```
 
 - `raw-pointer` = `raw/<file>#L<start>-<end>` — points into the verbatim dump.
-- `self-tag` (set by the search subagent at dump time, cheap triage signal):
-  `single-source` | `low-confidence` | `contested-on-its-face` | `primary` | `secondary`.
+- `query` = the exact search query that surfaced the source, verbatim.
+  For a source reached by following a link, record the query that surfaced the page the link came from.
+- `self-tag` (set by the search subagent at dump time, cheap triage signal): `single-source` | `low-confidence` | `contested-on-its-face` | `primary` | `secondary`.
 - `verdict` / `confidence` start empty; the review valve fills them.
 
 ## Round-by-round
@@ -97,8 +98,12 @@ Other good questions: scope boundaries, recency window, audience and depth, must
 ### R2 — Explore (breadth fan-out)
 
 - Dispatch **one subagent per dimension**, in parallel, in a single message.
-- Each subagent: search widely (≥3–5 angles / phrasings), fetch full sources, **dump each source verbatim to `raw/`**, append `{claim, source-url, raw-pointer, self-tag}` rows to the ledger.
+- Each subagent: search widely (≥3–5 angles / phrasings), fetch full sources, **dump each source verbatim to `raw/`**, append `{claim, source-url, raw-pointer, query, self-tag}` rows to the ledger.
   Returns **only** the rows — never raw content.
+- Every query follows the presupposition rule in `SKILL.md` (Tool Selection): it names the subject and the evidence to find, never a guessed answer.
+  Put the rule in each dispatch prompt; subagents do not read `SKILL.md`.
+- When the answer must be computed from many data points (a percentile, a typical price, a market share), search for sources that cover the whole population: surveys, datasets, directories, and official statistics.
+  Do not collect individual examples by searching for the values you expect to find.
 - Converge (orchestrator): update topic-map — mark saturated/dead-end dimensions, add `new` ones, list open questions.
   **No review this round.**
 
@@ -112,10 +117,8 @@ Other good questions: scope boundaries, recency window, audience and depth, must
 
 ### R4 — Expand/Resolve (targeted; bounded by cap)
 
-- For a **contested claim**: targeted re-fetch / additional sources for that claim only;
-  re-review just the new material.
-- For a **coverage gap**: add the missing dimension and loop back to **R2** (full breadth on
-  the new dimension only).
+- For a **contested claim**: targeted re-fetch / additional sources for that claim only; re-review just the new material.
+- For a **coverage gap**: add the missing dimension and loop back to **R2** (full breadth on the new dimension only).
 - After the round: **report progress to the user** (ledger diff), then check the cap:
   - under cap **and** a real coverage gap remains → loop to R2.
   - cap reached **or** saturated (no new signal, no unresolved load-bearing claims) → Synthesize.
