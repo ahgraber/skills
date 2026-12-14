@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-12-13
+
 ### Changed
 
 - `deep-research`, `mcp-research` — search queries must not presuppose the answer, because a query that contains a guess returns sources that confirm it ([search smuggling](https://www.danshapiro.com/blog/2026/12/search-smuggling/)). `deep-research` records the query behind each finding and re-searches with a neutral query when a claim depends on a query that presupposed it.
@@ -710,4 +712,5 @@ MINOR, fixes bump PATCH.
 [4.1.1]: https://github.com/ahgraber/skills/compare/skills-v4.1.0...skills-v4.1.1
 [4.1.2]: https://github.com/ahgraber/skills/compare/skills-v4.1.1...skills-v4.1.2
 [4.2.0]: https://github.com/ahgraber/skills/compare/skills-v4.1.2...skills-v4.2.0
-[unreleased]: https://github.com/ahgraber/skills/compare/skills-v4.2.0...HEAD
+[4.2.1]: https://github.com/ahgraber/skills/compare/skills-v4.2.0...skills-v4.2.1
+[unreleased]: https://github.com/ahgraber/skills/compare/skills-v4.2.1...HEAD
