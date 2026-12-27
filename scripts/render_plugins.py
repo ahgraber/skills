@@ -283,14 +283,20 @@ def antigravity_plugin_manifest(meta: dict, spec: dict, has_icon: bool) -> dict:
     return out
 
 
-def antigravity_mcp_config(servers: dict) -> dict:
-    """Build `mcp_config.json`: the neutral servers without the `claude:` overrides."""
+def antigravity_mcp_config(servers: dict, overrides: dict) -> dict:
+    """Build `mcp_config.json`: the neutral servers plus the `antigravity:` overrides, without the `claude:` ones.
+
+    An override that sets `command` replaces the server's transport, so a remote server can run locally
+    through a proxy such as mcp-remote.
+    """
     rendered = {}
     for name, server in servers.items():
         fields = ANTIGRAVITY_SERVER_FIELDS.get(server.get("type"))
         if fields is None:
             raise RenderError(f"MCP server '{name}': type '{server.get('type')}' has no Antigravity mapping")
-        rendered[name] = {key: server[key] for key in fields if key in server}
+        override = overrides.get(name, {})
+        base = {} if "command" in override else {key: server[key] for key in fields if key in server}
+        rendered[name] = base | override
     return {"mcpServers": rendered}
 
 
@@ -327,6 +333,43 @@ def _antigravity_install(manifest: dict, names: list[str]) -> list[str]:
     if not repository:
         return [f"agy plugin install <path-to-this-repository>/plugins/{name}" for name in names]
     return [f"agy plugin install {repository}/tree/{DEFAULT_BRANCH}/plugins/{name}" for name in names]
+
+
+def _mcp_readme_section(spec: dict, plugin_ref: str) -> list[str]:
+    """Return the README lines that list a plugin's MCP servers and the settings each harness asks for."""
+    lines = ["## MCP servers", "", "This plugin registers these MCP servers:", ""]
+    lines += [f"- `{name}`: {server.get('url', server.get('command', ''))}" for name, server in spec["mcp"].items()]
+    lines.append("")
+    if spec.get("privacy"):
+        lines += [f"Privacy policy of the server provider: {spec['privacy']}", ""]
+    settings = ((spec.get("claude") or {}).get("userConfig")) or {}
+    if settings:
+        lines += [
+            f"In Claude Code, set these options in the `/plugin` menu or with `claude plugin configure {plugin_ref}`:",
+            "",
+        ]
+        lines += [
+            f"- `{key}`: {option.get('description', option.get('title', ''))}" for key, option in settings.items()
+        ]
+        lines.append("")
+    antigravity = spec.get("antigravity") or {}
+    variables = [
+        variable
+        for server in (antigravity.get("mcpServers") or {}).values()
+        for variable in server.get("variables") or []
+    ]
+    if antigravity.get("readme"):
+        lines += [antigravity["readme"], ""]
+    if variables:
+        lines += [
+            "Antigravity installs the plugin disabled, skills included, until you enter these values in `/plugin`:",
+            "",
+        ]
+        lines += [f"- `{var['name']}`: {var.get('description', var.get('title', ''))}" for var in variables]
+        lines.append("")
+    elif settings and not antigravity.get("readme"):
+        lines += ["Antigravity registers the servers without these options.", ""]
+    return lines
 
 
 def plugin_readme(manifest: dict, plugin: str, spec: dict, skills_root: Path) -> str:
@@ -372,23 +415,7 @@ def plugin_readme(manifest: dict, plugin: str, spec: dict, skills_root: Path) ->
     ]
 
     if spec.get("mcp"):
-        lines += ["## MCP servers", "", "This plugin registers these MCP servers:", ""]
-        lines += [
-            f"- `{name}`: {server.get('url', server.get('command', ''))}" for name, server in spec["mcp"].items()
-        ]
-        lines.append("")
-        if spec.get("privacy"):
-            lines += [f"Privacy policy of the server provider: {spec['privacy']}", ""]
-        settings = ((spec.get("claude") or {}).get("userConfig")) or {}
-        if settings:
-            lines += [
-                f"In Claude Code, set these options in the `/plugin` menu or with `claude plugin configure {plugin}@{market}`:",
-                "",
-            ]
-            lines += [
-                f"- `{key}`: {option.get('description', option.get('title', ''))}" for key, option in settings.items()
-            ]
-            lines += ["", "Antigravity registers the servers without these options.", ""]
+        lines += _mcp_readme_section(spec, f"{plugin}@{market}")
 
     if manifest["marketplace"].get("docs"):
         lines += [
@@ -426,7 +453,8 @@ def render(manifest: dict, root: Path, out_plugins: Path, out_marketplace: Path)
         _write_json(plugin_dir / ".claude-plugin" / "plugin.json", claude_plugin_manifest(meta, spec))
         _write_json(plugin_dir / ANTIGRAVITY_MANIFEST, antigravity_plugin_manifest(meta, spec, icon_file is not None))
         if spec.get("mcp"):
-            _write_json(plugin_dir / "mcp_config.json", antigravity_mcp_config(spec["mcp"]))
+            overrides = (spec.get("antigravity") or {}).get("mcpServers") or {}
+            _write_json(plugin_dir / "mcp_config.json", antigravity_mcp_config(spec["mcp"], overrides))
         (plugin_dir / "README.md").write_text(plugin_readme(manifest, plugin, spec, skills_root), encoding="utf-8")
         if icon_file is not None:
             shutil.copyfile(icon_file, plugin_dir / ICON_PATH)

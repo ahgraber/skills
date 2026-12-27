@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking Changes
+
+- `research` plugin — in Codex and Antigravity, the Jina MCP server now needs a Jina API key in the `JINA_API_KEY` environment variable. Codex does not start the Jina server when the variable is unset. Antigravity runs the server through `npx mcp-remote`, which needs Node.js; without the variable, Jina rejects every tool call, page reads included. To keep Jina, install Node.js for Antigravity and set `JINA_API_KEY` before starting Codex or `agy`. Jina's search tools need the key in every harness. See [the plugin install guide](docs/install/plugins.md#the-jina-mcp-server-and-its-api-key).
+
+### Changed
+
+- `research` plugin — in Claude Code and Copilot, the Jina MCP server reads its API key from `JINA_API_KEY`. In Claude Code, the variable takes precedence over the plugin's `jina_api_key` setting, which still applies when the variable is unset.
+
 ## [4.2.1] - 2026-12-13
 
 ### Changed

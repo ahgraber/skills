@@ -80,8 +80,10 @@ Run the install command again for each plugin; it replaces the installed copy.
 The `research` plugin registers the hosted [Jina](https://jina.ai) MCP server for web search and page reads.
 `deep-research` and `mcp-research` work with any docs, search, or reader server you have, such as Context7, Exa, or Perplexity; Jina is a default, not a requirement.
 
-Jina works without an API key, at its anonymous rate limits.
-In Claude Code, the plugin has an optional `jina_api_key` setting that raises them.
+Jina's search tools need an API key; without one, Jina still reads pages but rejects searches.
+Set the key in the `JINA_API_KEY` environment variable before you start the harness.
+In Claude Code, the plugin reads the key from the `JINA_API_KEY` environment variable when Claude Code starts with it set.
+Otherwise it uses the plugin's optional `jina_api_key` setting.
 Set it in the `/plugin` menu, at install with `--config jina_api_key=<key>`, or afterwards:
 
 ```bash
@@ -89,6 +91,9 @@ printf '%s' '{"jina_api_key":"<key>"}' | claude plugin configure research@ahgrab
 ```
 
 Restart Claude Code to apply it.
-In Codex and Copilot, the Jina server runs without a key: Codex drops the plugin's MCP headers, and Copilot sends the unfilled `${user_config.jina_api_key}` text, which Jina ignores.
-In Antigravity, the plugin registers Jina without a key.
-Antigravity can prompt for a key, but a plugin that declares one stays off, skills included, until the key is entered, so the plugin does not declare it.
+Codex and Copilot read the key from `JINA_API_KEY` and have no plugin setting.
+Without the variable, Codex does not start the Jina server, and Copilot sends the unfilled `${user_config.jina_api_key}` text, which Jina rejects as an invalid key on every tool, page reads included.
+
+Antigravity does not read environment variables in plugin MCP config, so the plugin runs the Jina server locally through `npx mcp-remote`, which reads `JINA_API_KEY` from its environment.
+This needs Node.js.
+Without the variable, mcp-remote sends the unfilled `${JINA_API_KEY}` text, which Jina rejects on every tool, as with Copilot.

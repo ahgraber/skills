@@ -374,6 +374,83 @@ def test_antigravity_mcp_config_omits_claude_overrides_and_keeps_placeholders(wo
     }
 
 
+AG_VARIABLE = {"name": "TOKEN", "title": "T", "description": "The token."}
+AG_PLUGIN = {
+    "one": {
+        **MCP_PLUGIN["one"],
+        "antigravity": {
+            "mcpServers": {
+                "remote": {"headers": {"Authorization": "Bearer ${TOKEN}"}, "variables": [AG_VARIABLE]},
+            }
+        },
+    }
+}
+
+
+def test_antigravity_overrides_reach_mcp_config_only(workspace: Path):
+    _write_manifest(workspace, AG_PLUGIN)
+    assert _render(workspace) == 0
+
+    remote = _read(workspace / "plugins" / "one" / "mcp_config.json")["mcpServers"]["remote"]
+    assert remote == {
+        "url": "https://example.test/mcp",
+        "headers": {"Authorization": "Bearer ${TOKEN}"},
+        "variables": [AG_VARIABLE],
+    }
+    claude_remote = _read(workspace / "plugins" / "one" / ".claude-plugin" / "plugin.json")["mcpServers"]["remote"]
+    assert "variables" not in claude_remote
+    assert claude_remote["headers"]["Authorization"] == "Bearer ${user_config.token}"
+
+
+def test_readme_lists_antigravity_variables(workspace: Path):
+    _write_manifest(workspace, AG_PLUGIN)
+    assert _render(workspace) == 0
+
+    readme = (workspace / "plugins" / "one" / "README.md").read_text(encoding="utf-8")
+    assert "Antigravity installs the plugin disabled" in readme
+    assert "- `TOKEN`: The token." in readme
+    assert "without these options" not in readme
+
+
+PROXY_ARGS = ["-y", "mcp-remote", "https://example.test/mcp", "--header", "Authorization:Bearer ${TOKEN}"]
+PROXY_PLUGIN = {
+    "one": {
+        **MCP_PLUGIN["one"],
+        "antigravity": {
+            "readme": "Antigravity reads TOKEN from the environment.",
+            "mcpServers": {"remote": {"command": "npx", "args": PROXY_ARGS}},
+        },
+    }
+}
+
+
+def test_antigravity_command_override_replaces_the_remote_transport(workspace: Path):
+    _write_manifest(workspace, PROXY_PLUGIN)
+    assert _render(workspace) == 0
+
+    remote = _read(workspace / "plugins" / "one" / "mcp_config.json")["mcpServers"]["remote"]
+    assert remote == {"command": "npx", "args": PROXY_ARGS}
+    claude_remote = _read(workspace / "plugins" / "one" / ".claude-plugin" / "plugin.json")["mcpServers"]["remote"]
+    assert claude_remote["url"] == "https://example.test/mcp"
+
+
+def test_readme_carries_the_antigravity_note_in_place_of_the_default_line(workspace: Path):
+    _write_manifest(workspace, PROXY_PLUGIN)
+    assert _render(workspace) == 0
+
+    readme = (workspace / "plugins" / "one" / "README.md").read_text(encoding="utf-8")
+    assert "Antigravity reads TOKEN from the environment." in readme
+    assert "without these options" not in readme
+
+
+def test_readme_says_antigravity_skips_claude_options_without_variables(workspace: Path):
+    _write_manifest(workspace, MCP_PLUGIN)
+    assert _render(workspace) == 0
+
+    readme = (workspace / "plugins" / "one" / "README.md").read_text(encoding="utf-8")
+    assert "Antigravity registers the servers without these options." in readme
+
+
 def test_transport_without_an_antigravity_mapping_is_reported(workspace: Path, capsys):
     _write_manifest(
         workspace,
@@ -519,10 +596,17 @@ def test_repo_manifest_dependencies_resolve():
     rp.validate_dependencies(rp.load_manifest(REPO / "plugins.yaml"))
 
 
+# Warnings a plugin ships with on purpose. research leaves `${JINA_API_KEY}` undeclared so that
+# mcp-remote fills it from the environment; declaring it would keep the plugin disabled until entered.
+EXPECTED_AGY_WARNINGS = {
+    "research": {'server "jina": ${JINA_API_KEY} isn\'t declared in "variables", so it\'s passed as is'},
+}
+
+
 @pytest.mark.skipif(shutil.which("agy") is None, reason="the Antigravity CLI (agy) is not installed")
 @pytest.mark.parametrize("plugin", sorted(rp.load_manifest(REPO / "plugins.yaml")["plugins"]))
 def test_repo_plugin_loads_natively_in_antigravity(plugin: str):
-    """`agy plugin validate --strict` reads the plugin as Antigravity does and reports no errors or warnings."""
+    """`agy plugin validate --strict` reads the plugin as Antigravity does and reports only the expected warnings."""
     result = subprocess.run(  # noqa: S603
         ["agy", "plugin", "validate", "--strict", "--json", str(REPO / "plugins" / plugin)],
         capture_output=True,
@@ -530,10 +614,12 @@ def test_repo_plugin_loads_natively_in_antigravity(plugin: str):
         check=False,
     )
     report = json.loads(result.stdout)
-    problems = [finding for finding in report.get("findings") or [] if finding["severity"] in ("error", "warning")]
+    findings = report.get("findings") or []
+    expected = EXPECTED_AGY_WARNINGS.get(plugin, set())
 
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert not problems
+    assert not [finding for finding in findings if finding["severity"] == "error"], result.stdout
+    assert {finding["message"] for finding in findings if finding["severity"] == "warning"} == expected
+    assert result.returncode == (1 if expected else 0), result.stdout + result.stderr
     assert report["manifest"] == ".antigravity-plugin/plugin.json"
 
 

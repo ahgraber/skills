@@ -44,8 +44,8 @@ Privacy policy of the server provider: https://jina.ai/legal/#privacy-policy
 
 In Claude Code, set these options in the `/plugin` menu or with `claude plugin configure research@ahgraber-skills`:
 
-- `jina_api_key`: Raises rate limits on the Jina MCP endpoint. Optional; the endpoint also serves unauthenticated requests.
+- `jina_api_key`: Sent as the bearer token to the Jina MCP endpoint. Jina's search tools need a key; page reads work without one. The JINA_API_KEY environment variable takes precedence when set.
 
-Antigravity registers the servers without these options.
+Antigravity runs the server through `npx mcp-remote`, which needs Node.js, and reads the key from the `JINA_API_KEY` environment variable of the shell that starts `agy`.
 
 See the [plugin install guide](https://github.com/ahgraber/skills/blob/main/docs/install/plugins.md) for skill names, updates, and API keys.

@@ -189,17 +189,37 @@ plugins:
       jina:
         type: streamable-http
         url: https://mcp.jina.ai/v1
+    # Rendered into .claude-plugin/plugin.json, which Claude Code, Codex, and Copilot all read.
     claude:
       userConfig:
         jina_api_key:
           type: string
           title: Jina API key
-          description: Raises rate limits on the Jina MCP endpoint. Optional; the endpoint also serves unauthenticated requests.
+          description: Sent as the bearer token to the Jina MCP endpoint. Jina's search tools need a key; page reads work without one. The JINA_API_KEY environment variable takes precedence when set.
           sensitive: true
       mcpServers:
         jina:
           headers:
-            Authorization: Bearer ${user_config.jina_api_key}
+            # Claude Code and Copilot expand `${VAR:-default}` with a nested default;
+            # Claude Code drops the server if `${user_config.*}` comes first instead.
+            Authorization: Bearer ${JINA_API_KEY:-${user_config.jina_api_key}}
+          # Codex ignores `headers` and sends this environment variable as the bearer token.
+          bearer_token_env_var: JINA_API_KEY
+    # Rendered into mcp_config.json. Antigravity does not expand environment variables, so
+    # mcp-remote runs the server locally and fills `${JINA_API_KEY}` from its own environment.
+    # `agy plugin validate --strict` warns that the placeholder is undeclared; declaring it
+    # would make Antigravity prompt for the key and keep the plugin disabled until it is entered.
+    antigravity:
+      readme: Antigravity runs the server through `npx mcp-remote`, which needs Node.js, and reads the key from the `JINA_API_KEY` environment variable of the shell that starts `agy`.
+      mcpServers:
+        jina:
+          command: npx
+          args:
+            - -y
+            - mcp-remote
+            - https://mcp.jina.ai/v1
+            - --header
+            - Authorization:Bearer ${JINA_API_KEY}
 
   harness:
     description: "Work across agent harnesses: drive an agent in another harness over tmux, and author or tune skills."
