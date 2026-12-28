@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-27
+
 ### Breaking Changes
 
 - `research` plugin — in Codex and Antigravity, the Jina MCP server now needs a Jina API key in the `JINA_API_KEY` environment variable. Codex does not start the Jina server when the variable is unset. Antigravity runs the server through `npx mcp-remote`, which needs Node.js; without the variable, Jina rejects every tool call, page reads included. To keep Jina, install Node.js for Antigravity and set `JINA_API_KEY` before starting Codex or `agy`. Jina's search tools need the key in every harness. See [the plugin install guide](docs/install/plugins.md#the-jina-mcp-server-and-its-api-key).
@@ -721,4 +723,5 @@ MINOR, fixes bump PATCH.
 [4.1.2]: https://github.com/ahgraber/skills/compare/skills-v4.1.1...skills-v4.1.2
 [4.2.0]: https://github.com/ahgraber/skills/compare/skills-v4.1.2...skills-v4.2.0
 [4.2.1]: https://github.com/ahgraber/skills/compare/skills-v4.2.0...skills-v4.2.1
-[unreleased]: https://github.com/ahgraber/skills/compare/skills-v4.2.1...HEAD
+[4.3.0]: https://github.com/ahgraber/skills/compare/skills-v4.2.1...skills-v4.3.0
+[unreleased]: https://github.com/ahgraber/skills/compare/skills-v4.3.0...HEAD
